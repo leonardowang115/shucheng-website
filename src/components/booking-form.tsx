@@ -23,7 +23,7 @@ export function BookingForm({initialDuration=15}:{initialDuration?:15|30}){
     e.preventDefault();setLoading(true);setMessage("");
     const form=new FormData(e.currentTarget);
     const payload={durationMinutes:duration,slotStart:slot,name:form.get("name"),phone:form.get("phone"),email:form.get("email"),company:form.get("company"),consent:form.get("consent")==="on",turnstileToken:token};
-    try{const response=await fetch("/api/bookings",{method:"POST",headers:{"content-type":"application/json","idempotency-key":idempotencyKey},body:JSON.stringify(payload)});const body=await response.json();if(!response.ok)throw new Error(body.error);track("booking_submit_success",{duration});setMessage(`预约成功，编号：${body.referenceNo}。数程将在约定时间主动致电。`);setStep(4)}
+    try{const response=await fetch("/api/bookings",{method:"POST",headers:{"content-type":"application/json","idempotency-key":idempotencyKey},body:JSON.stringify(payload)});const body=await response.json();if(!response.ok){const fieldMessage=body.fields?Object.values(body.fields).flat().find(Boolean):null;throw new Error(typeof fieldMessage==="string"?fieldMessage:body.error)}track("booking_submit_success",{duration});setMessage(`预约成功，编号：${body.referenceNo}。数程将在约定时间主动致电。`);setStep(4)}
     catch(error){track("booking_submit_failed",{duration});setMessage(error instanceof Error?error.message:"提交失败，请稍后重试。")}
     finally{setLoading(false)}
   }

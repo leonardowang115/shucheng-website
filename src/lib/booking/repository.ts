@@ -9,11 +9,17 @@ export class SlotConflictError extends Error {}
 
 export interface BookingRepository {
   occupiedStarts(from: string, to: string): Promise<Set<string>>;
+  allowAttempt(key: string): Promise<boolean>;
   reserve(input: BookingInput, idempotencyKey: string, source: string): Promise<Reservation>;
   setEmailStatus(id: string, kind: "customer" | "internal", status: "sent" | "failed"): Promise<void>;
 }
 
 export class SupabaseBookingRepository implements BookingRepository {
+  async allowAttempt(key: string) {
+    const { data,error }=await createServerSupabase().rpc("allow_booking_attempt",{p_attempt_key:key});
+    if(error)throw error;
+    return data===true;
+  }
   async occupiedStarts(from: string, to: string) {
     const { data, error } = await createServerSupabase().from("blocked_slots").select("slot_start").gte("slot_start", from).lt("slot_start", to);
     if (error) throw error;

@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
 import { ContactCta } from "@/components/contact-cta";
 import { PageHero, SectionTitle } from "@/components/section";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "核心团队项目经验", description: "了解数程核心团队在供应链数字化、跨系统协同与微软 Azure 企业项目中的经验。", alternates: { canonical: "/experience" } };
+export const metadata = pageMetadata("核心团队项目经验","了解数程核心团队在供应链数字化、跨系统协同与微软 Azure 企业项目中的经验。","/experience");
 const modules = [
   ["天合光能供应链数字化","核心团队曾参与天合光能供应链数字化建设，围绕真实业务流程推进方案、系统与落地工作。经验来自大型企业复杂场景，也让我们更清楚哪些能力值得为中小企业保留。"],
   ["国内及海外业务场景","经验覆盖国内与海外订单交付，涉及不同时区、组织、仓库与业务规则之间的协同，以及关务、费用等跨环节信息。"],

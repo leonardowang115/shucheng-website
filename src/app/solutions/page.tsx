@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { ContactCta } from "@/components/contact-cta";
 import { PageHero } from "@/components/section";
 import { solutions } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "解决方案", description: "围绕订单、库存、运输、报表、系统连接和其他业务管理场景，按企业真实流程解决问题。", alternates: { canonical: "/solutions" } };
+export const metadata = pageMetadata("解决方案","围绕订单、库存、运输、报表、系统连接和其他业务管理场景，按企业真实流程解决问题。","/solutions");
 
 export default function SolutionsPage() {
   return <><PageHero eyebrow="解决方案" title="从影响经营的具体环节开始" intro="数程不销售一套固定产品。我们先理解现状和经营影响，再选择流程优化、系统改造或工具建设的合适方式。"/>

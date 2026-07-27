@@ -32,6 +32,25 @@ create table if not exists public.blocked_slots (
 alter table public.bookings enable row level security;
 alter table public.blocked_slots enable row level security;
 
+create table if not exists public.booking_attempts (
+  attempt_key text not null,
+  attempted_at timestamptz not null default now()
+);
+create index if not exists booking_attempts_key_time_idx on public.booking_attempts(attempt_key, attempted_at);
+alter table public.booking_attempts enable row level security;
+
+create or replace function public.allow_booking_attempt(p_attempt_key text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare v_count integer;
+begin
+  perform pg_advisory_xact_lock(hashtext(p_attempt_key));
+  delete from public.booking_attempts where attempted_at < now() - interval '10 minutes';
+  select count(*) into v_count from public.booking_attempts where attempt_key = p_attempt_key and attempted_at >= now() - interval '10 minutes';
+  if v_count >= 5 then return false; end if;
+  insert into public.booking_attempts(attempt_key) values (p_attempt_key);
+  return true;
+end $$;
+
 create or replace function public.reserve_booking(
   p_idempotency_key uuid, p_reference_no text, p_duration_minutes integer,
   p_slot_start timestamptz, p_slot_end timestamptz, p_name text,
@@ -56,3 +75,4 @@ begin
 end $$;
 
 revoke all on function public.reserve_booking from public, anon, authenticated;
+revoke all on function public.allow_booking_attempt from public, anon, authenticated;
