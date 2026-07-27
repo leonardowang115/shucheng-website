@@ -17,5 +17,5 @@ export const metadata: Metadata = {
 const jsonLd = { "@context": "https://schema.org", "@type": "Organization", name: company.fullName, alternateName: company.brand, url: siteUrl, telephone: company.phone, email: company.email, address: { "@type": "PostalAddress", streetAddress: company.address, addressRegion: "江苏省", addressLocality: "常州市", addressCountry: "CN" } };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="zh-CN"><body><a className="skip-link" href="#main">跳到主要内容</a><Header/><main id="main">{children}</main><Footer/><Analytics/><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} /></body></html>;
+  return <html lang="zh-CN" suppressHydrationWarning><body><a className="skip-link" href="#main">跳到主要内容</a><Header/><main id="main">{children}</main><Footer/><Analytics/><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} /></body></html>;
 }
