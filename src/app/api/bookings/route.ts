@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isBookingServiceConfigured } from "@/lib/booking/config";
 import { generateAvailability } from "@/lib/booking/rules";
 import { bookingSchema } from "@/lib/booking/schema";
 import { SlotConflictError, SupabaseBookingRepository } from "@/lib/booking/repository";
@@ -6,6 +7,7 @@ import { verifyTurnstile } from "@/lib/booking/turnstile";
 import { sendBookingEmails } from "@/lib/booking/email";
 
 export async function POST(request: NextRequest) {
+  if (!isBookingServiceConfigured()) return NextResponse.json({available:false},{status:503});
   const json=await request.json().catch(()=>null), parsed=bookingSchema.safeParse(json);
   if (!parsed.success) return NextResponse.json({error:"请检查填写内容。",fields:parsed.error.flatten().fieldErrors},{status:400});
   const ip=request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()??"unknown";

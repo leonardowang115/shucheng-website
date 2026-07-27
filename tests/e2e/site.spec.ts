@@ -49,9 +49,30 @@ test("interactive homepage controls and booking duration choices work", async ({
   await page.goto("/");
   await page.getByRole("button", { name: /识别影响范围/ }).click();
   await expect(page.getByText("库存、发货、仓库和运输安排同步重新校验")).toBeVisible();
+  await page.getByRole("tab", { name: /运输安排更新/ }).click();
+  await expect(page.getByText(/当前：运输安排更新/)).toBeVisible();
+  await page.getByText("是否必须更换现有 ERP？").click();
+  await expect(page.getByText(/我们会先评估已有系统/)).toBeVisible();
+  await page.route("**/api/availability", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ available: true, slots: [] }),
+  }));
   await page.goto("/contact");
   await page.getByRole("button", { name: /15 分钟/ }).click();
   await expect(page.getByRole("heading", { name: "选择日期和时间" })).toBeVisible();
+  await page.getByRole("button", { name: /返回选择时长/ }).click();
+  await page.getByRole("button", { name: /30 分钟/ }).click();
+  await expect(page.getByRole("heading", { name: "选择日期和时间" })).toBeVisible();
+});
+
+test("booking safely falls back to a direct call when the service is not configured", async ({ page }) => {
+  await page.goto("/contact");
+  await page.getByRole("button", { name: /15 分钟/ }).click();
+  await expect(page.getByText("在线预约正在配置中，现阶段可直接拨打 131 8273 0823 与数程沟通。", { exact: true })).toBeVisible();
+  await expect(page.locator("#booking").getByRole("link", { name: "立即拨打" })).toHaveAttribute("href", "tel:13182730823");
+  await expect(page.getByLabel("预约日期")).toHaveCount(0);
+  await expect(page.getByText(/503|环境变量|Supabase|技术错误/)).toHaveCount(0);
 });
 
 test("homepage hero title keeps its two intentional lines across common widths", async ({ page }) => {
@@ -87,4 +108,84 @@ test("mobile navigation opens and exposes every primary destination", async ({ p
     await expect(mobileNav.getByRole("link", { name: label })).toBeVisible();
   }
   await expect(page.locator(".mobile-cta")).toBeVisible();
+});
+
+test("all pages fit the four launch viewports with the correct navigation mode", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "single cross-viewport audit");
+  for (const width of [375, 768, 1366, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const item of pages) {
+      await page.goto(item.path);
+      const dimensions = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(dimensions.scrollWidth, `${item.path} at ${width}px`).toBeLessThanOrEqual(dimensions.clientWidth);
+    }
+    if (width <= 768) {
+      await expect(page.getByRole("button", { name: "打开菜单" })).toBeVisible();
+      await expect(page.locator(".desktop-nav")).toBeHidden();
+    } else {
+      await expect(page.locator(".desktop-nav")).toBeVisible();
+      await expect(page.getByRole("button", { name: "打开菜单" })).toBeHidden();
+    }
+  }
+});
+
+test("published phone numbers and registered address are exact", async ({ page }) => {
+  await page.goto("/contact");
+  await expect(page.locator('a[href="tel:13182730823"]').first()).toContainText("131 8273 0823");
+  await expect(page.locator('a[href="tel:15556405612"]').first()).toContainText("155 5640 5612");
+  await expect(page.getByText("江苏省常州市新北区三井街道东经120路198号北航天街4幢3111室", { exact: true }).first()).toBeVisible();
+});
+
+test("every public Trina Solar statement uses the core-team participation wording", async ({ page }) => {
+  for (const path of ["/", "/experience"]) {
+    await page.goto(path);
+    const statements = await page.getByText(/天合光能/).allTextContents();
+    expect(statements.length, path).toBeGreaterThan(0);
+    for (const statement of statements) {
+      expect(statement, `${path}: ${statement}`).toContain("核心团队曾参与");
+    }
+  }
+});
+
+test("every public page exposes complete SEO metadata", async ({ page }) => {
+  for (const item of pages) {
+    await page.goto(item.path);
+    await expect(page).toHaveTitle(/数程/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.+/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\//);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /数程/);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /.+/);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", /^https?:\/\//);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https?:\/\//);
+  }
+});
+
+test("SEO support endpoints and organization structured data are available", async ({ page, request }) => {
+  await page.goto("/");
+  const organization = await page.locator('script[type="application/ld+json"]').textContent();
+  expect(organization).toContain('"@type":"Organization"');
+  expect(organization).toContain("数程信息科技（常州）有限公司");
+  for (const path of ["/robots.txt", "/sitemap.xml", "/opengraph-image"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+  }
+});
+
+test("privacy policy contains the required data-handling disclosures", async ({ page }) => {
+  await page.goto("/privacy");
+  for (const text of ["收集的信息", "使用目的", "保存期限", "Supabase", "Resend", "Cloudflare Turnstile", "查询、更正或删除", "131 8273 0823"]) {
+    await expect(page.locator("main").getByText(text, { exact: false }).first()).toBeVisible();
+  }
+});
+
+test("unknown routes return a branded 404 with recovery actions", async ({ page }) => {
+  const response = await page.goto("/this-page-does-not-exist");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1, name: "页面未找到" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "返回首页" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "联系数程" })).toHaveAttribute("href", "/contact");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });

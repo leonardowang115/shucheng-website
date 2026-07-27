@@ -1,10 +1,15 @@
 import { addDays } from "date-fns";
 import { NextRequest, NextResponse } from "next/server";
+import { isBookingServiceConfigured } from "@/lib/booking/config";
 import { generateAvailability } from "@/lib/booking/rules";
 import { SupabaseBookingRepository } from "@/lib/booking/repository";
 
 export async function GET(request: NextRequest) {
   const date=request.nextUrl.searchParams.get("date")??"";
+  if (!isBookingServiceConfigured()) {
+    return NextResponse.json({ available:false },{status:503});
+  }
+  if (!date) return NextResponse.json({ available:true });
   try {
     const repo=new SupabaseBookingRepository();
     const from=new Date(`${date}T00:00:00+08:00`), to=addDays(from,1);

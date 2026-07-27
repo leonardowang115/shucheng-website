@@ -107,7 +107,14 @@ npm run test:e2e
 npm audit
 ```
 
-端到端测试使用 Playwright Chromium，覆盖六个公开页面的桌面与手机视口、内部链接、电话入口、主要交互、移动菜单和横向溢出。首次运行前若本机没有浏览器：
+端到端测试使用 Playwright Chromium，覆盖六个公开页面，并在 375px、768px、1366px 和 1920px 四档视口检查导航模式、移动菜单和横向溢出。测试还会验证：
+
+- 主要按钮、内部链接、页内锚点、FAQ 和 15/30 分钟预约入口；
+- 两个电话号码、公司地址及“核心团队曾参与天合光能”相关表述；
+- 页面标题、描述、Canonical、Open Graph 图片和组织结构化数据；
+- `/robots.txt`、`/sitemap.xml`、隐私政策及带 `noindex` 的品牌 404 页面。
+
+首次运行前若本机没有浏览器：
 
 ```bash
 npx playwright install chromium
@@ -124,10 +131,12 @@ npx playwright install chromium
    - 完成一次 15 分钟和一次 30 分钟预约；
    - 验证时段无法重复占用；
    - 确认客户与内部邮件；
-   - 检查 Turnstile 域名允许列表。
+   - 检查 Turnstile 域名允许列表；
+   - 核对业务电话 `131 8273 0823`、技术与项目电话 `155 5640 5612` 以及公司地址；
+   - 访问一个不存在的路径，确认返回品牌 404 页面且搜索引擎不会收录。
 6. 配置正式域名，将其写入 Production 的 `NEXT_PUBLIC_SITE_URL`。
 7. 在 Cloudflare Turnstile 和 Resend 中确认正式域名配置。
-8. 重新部署 Production，并检查 `/robots.txt`、`/sitemap.xml` 和页面 Open Graph 元数据。
+8. 重新部署 Production，并检查 `/robots.txt`、`/sitemap.xml`、隐私政策、Canonical 和 Open Graph 元数据。
 
 Vercel Web Analytics 已在根布局启用。分析事件只包含事件名、解决方案标识和预约时长，不发送称呼、手机号、邮箱或公司名称。
 
