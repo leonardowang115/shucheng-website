@@ -47,11 +47,32 @@ test("all internal links resolve and telephone actions use the business number",
 
 test("interactive homepage controls and booking duration choices work", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /重新校验库存/ }).click();
-  await expect(page.getByText("系统发现常州仓库存不足")).toBeVisible();
+  await page.getByRole("button", { name: /识别影响范围/ }).click();
+  await expect(page.getByText("库存、发货、仓库和运输安排同步重新校验")).toBeVisible();
   await page.goto("/contact");
   await page.getByRole("button", { name: /15 分钟/ }).click();
   await expect(page.getByRole("heading", { name: "选择日期和时间" })).toBeVisible();
+});
+
+test("homepage hero title keeps its two intentional lines across common widths", async ({ page }) => {
+  for (const width of [320, 390, 768, 900, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const titleParts = page.locator(".hero h1 > *");
+    await expect(titleParts).toHaveCount(2);
+    for (const part of await titleParts.all()) {
+      const metrics = await part.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          display: style.display,
+          height: element.getBoundingClientRect().height,
+          lineHeight: Number.parseFloat(style.lineHeight),
+        };
+      });
+      expect(metrics.display, `${width}px title part display`).toBe("block");
+      expect(metrics.height, `${width}px title part wrapped`).toBeLessThanOrEqual(metrics.lineHeight * 1.15);
+    }
+  }
 });
 
 test("mobile navigation opens and exposes every primary destination", async ({ page }, testInfo) => {
