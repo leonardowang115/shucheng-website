@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const pages = [
   { path: "/", heading: "让复杂的业务" },
   { path: "/solutions", heading: "从影响经营的具体环节开始" },
-  { path: "/experience", heading: "核心团队项目经验" },
+  { path: "/experience", heading: "来自真实企业项目的一线经验" },
   { path: "/about", heading: "解决问题，而不是增加一套没人愿意用的软件" },
   { path: "/contact", heading: "先用一次沟通，把问题判断清楚" },
   { path: "/privacy", heading: "我们如何使用和保护预约信息" },
@@ -47,8 +47,6 @@ test("all internal links resolve and telephone actions use the business number",
 
 test("interactive homepage controls and booking duration choices work", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /识别影响范围/ }).click();
-  await expect(page.getByText("库存、发货、仓库和运输安排同步重新校验")).toBeVisible();
   await page.getByRole("tab", { name: /运输安排更新/ }).click();
   await expect(page.getByText(/当前：运输安排更新/)).toBeVisible();
   await page.getByText("是否必须更换现有 ERP？").click();
@@ -64,6 +62,47 @@ test("interactive homepage controls and booking duration choices work", async ({
   await page.getByRole("button", { name: /返回选择时长/ }).click();
   await page.getByRole("button", { name: /30 分钟/ }).click();
   await expect(page.getByRole("heading", { name: "选择日期和时间" })).toBeVisible();
+});
+
+test("homepage hero presents the anonymous featured project from shared case data", async ({ page }) => {
+  await page.goto("/");
+  const card = page.locator(".featured-case");
+  await expect(card.getByText("核心团队真实项目经验", { exact: true })).toBeVisible();
+  await expect(card.getByText("某大型医药集团", { exact: true })).toBeVisible();
+  await expect(card.getByRole("heading", { name: "园区物流协同与内部运输调度" })).toBeVisible();
+  await expect(card.getByRole("link", { name: "查看完整项目经验" })).toHaveAttribute("href", "/experience");
+  for (const capability of ["车辆预约与入场", "排队叫号与月台协同", "内部运输自动调度", "叉车作业自动分发"]) {
+    await expect(card.getByText(capability, { exact: true })).toBeVisible();
+  }
+  for (const metric of ["15个园区", "约20个月台", "约50台内部运输车辆与叉车", "持续运行中"]) {
+    await expect(card.locator(".featured-case-metrics").getByText(metric, { exact: true })).toBeVisible();
+  }
+  await expect(card.getByText("核心团队成员过往参与项目，客户信息因保密要求采用行业化描述。", { exact: true })).toBeVisible();
+  await expect(card.locator("img, .case-media")).toHaveCount(0);
+});
+
+test("experience page presents the complete anonymous project experience system", async ({ page }) => {
+  await page.goto("/experience");
+  const main = page.locator("main");
+  await expect(page.getByRole("heading", { level: 1, name: "来自真实企业项目的一线经验" })).toBeVisible();
+  await expect(main.getByText("核心团队成员曾以项目负责人、项目技术负责人及核心开发角色，参与多个企业级供应链和业务系统项目。", { exact: true })).toBeVisible();
+  await expect(main.getByText(/不局限于单一TMS产品/)).toBeVisible();
+  await expect(main.getByRole("heading", { name: "某大型医药集团｜园区物流协同与内部运输调度平台" })).toBeVisible();
+  for (const heading of [
+    "全球供应链运输与费用协同平台",
+    "称重异常与智能出入场系统",
+    "订单、运输与费用数字化管理平台",
+    "大宗物料运输、称重与车辆轨迹监管平台",
+    "航空快递移动作业系统",
+    "制造业取货计划与自动调度系统",
+    "物流企业自动配载与运输调度系统",
+  ]) {
+    await expect(main.getByRole("heading", { name: heading })).toBeVisible();
+  }
+  await expect(main.locator(".experience-capability-matrix article")).toHaveCount(9);
+  await expect(main.getByText(/不代表相关企业与数程信息科技（常州）有限公司存在现有客户、合作或品牌授权关系/)).toBeVisible();
+  await expect(main.getByText(/天合光能/)).toHaveCount(0);
+  await expect(main.locator("img, .case-media")).toHaveCount(0);
 });
 
 test("booking safely falls back to a direct call when the service is not configured", async ({ page }) => {
@@ -139,14 +178,19 @@ test("published phone numbers and registered address are exact", async ({ page }
   await expect(page.getByText("江苏省常州市新北区三井街道东经120路198号北航天街4幢3111室", { exact: true }).first()).toBeVisible();
 });
 
-test("every public Trina Solar statement uses the core-team participation wording", async ({ page }) => {
+test("public project experience stays anonymous and shows the three homepage directions", async ({ page }) => {
   for (const path of ["/", "/experience"]) {
     await page.goto(path);
-    const statements = await page.getByText(/天合光能/).allTextContents();
-    expect(statements.length, path).toBeGreaterThan(0);
-    for (const statement of statements) {
-      expect(statement, `${path}: ${statement}`).toContain("核心团队曾参与");
-    }
+    await expect(page.getByText(/天合光能/)).toHaveCount(0);
+    await expect(page.locator("img, .case-media")).toHaveCount(0);
+  }
+  await page.goto("/");
+  for (const direction of [
+    "全球供应链与多系统协同",
+    "园区物流与内部作业调度",
+    "异常管理与软硬件联动",
+  ]) {
+    await expect(page.getByText(direction, { exact: true })).toBeVisible();
   }
 });
 
