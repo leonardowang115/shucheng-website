@@ -64,19 +64,39 @@ test("interactive homepage controls and booking duration choices work", async ({
   await expect(page.getByRole("heading", { name: "选择日期和时间" })).toBeVisible();
 });
 
-test("homepage hero presents the anonymous featured project from shared case data", async ({ page }) => {
+test("homepage hero lets visitors browse all eight anonymous projects", async ({ page }) => {
   await page.goto("/");
   const card = page.locator(".featured-case");
   await expect(card.getByText("核心团队真实项目经验", { exact: true })).toBeVisible();
-  await expect(card.getByText("某大型医药集团", { exact: true })).toBeVisible();
-  await expect(card.getByRole("heading", { name: "园区物流协同与内部运输调度" })).toBeVisible();
-  await expect(card.getByRole("link", { name: "查看完整项目经验" })).toHaveAttribute("href", "/experience");
-  for (const capability of ["车辆预约与入场", "排队叫号与月台协同", "内部运输自动调度", "叉车作业自动分发"]) {
-    await expect(card.getByText(capability, { exact: true })).toBeVisible();
-  }
-  for (const metric of ["15个园区", "约20个月台", "约50台内部运输车辆与叉车", "持续运行中"]) {
-    await expect(card.locator(".featured-case-metrics").getByText(metric, { exact: true })).toBeVisible();
-  }
+  await expect(card.getByRole("link", { name: "查看全部项目" })).toHaveAttribute("href", "/experience");
+  await expect(card.getByText("8个真实企业项目", { exact: true })).toBeVisible();
+  await expect(card.locator(".featured-case-index button")).toHaveCount(8);
+
+  const preview = card.locator(".featured-case-preview");
+  await expect(card.getByRole("button", { name: /01 医药制造/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(preview.getByRole("heading", { name: "园区物流协同与内部运输调度" })).toBeVisible();
+  await expect(preview.getByRole("link", { name: "查看该项目经验" })).toHaveAttribute(
+    "href",
+    "/experience#medical-campus-logistics",
+  );
+
+  await card.getByRole("button", { name: /02 新能源/ }).click();
+  await expect(card.getByRole("button", { name: /02 新能源/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(preview.getByRole("heading", { name: "全球供应链运输与费用协同" })).toBeVisible();
+  await expect(preview.getByText("国内及国际运输", { exact: true })).toBeVisible();
+  await expect(preview.getByRole("link", { name: "查看该项目经验" })).toHaveAttribute(
+    "href",
+    "/experience#global-supply-chain",
+  );
+
+  const metalProject = card.getByRole("button", { name: /03 金属制造/ });
+  await metalProject.focus();
+  await page.keyboard.press("Enter");
+  await expect(metalProject).toHaveAttribute("aria-pressed", "true");
+  await expect(preview.getByRole("heading", { name: "称重异常与智能出入场" })).toBeVisible();
+  await page.waitForTimeout(700);
+  await expect(metalProject).toHaveAttribute("aria-pressed", "true");
+
   await expect(card.getByText("核心团队成员过往参与项目，客户信息因保密要求采用行业化描述。", { exact: true })).toBeVisible();
   await expect(card.locator("img, .case-media")).toHaveCount(0);
 });
@@ -85,21 +105,43 @@ test("experience page presents the complete anonymous project experience system"
   await page.goto("/experience");
   const main = page.locator("main");
   await expect(page.getByRole("heading", { level: 1, name: "来自真实企业项目的一线经验" })).toBeVisible();
-  await expect(main.getByText("核心团队成员曾以项目负责人、项目技术负责人及核心开发角色，参与多个企业级供应链和业务系统项目。", { exact: true })).toBeVisible();
+  await expect(main.getByText("核心团队累计参与8个真实企业项目", { exact: true })).toBeVisible();
+  await expect(main.getByText(/覆盖医药、新能源、金属、化工、大宗物料、摩托车制造、物流和航空快递/)).toBeVisible();
   await expect(main.getByText(/不局限于单一TMS产品/)).toBeVisible();
-  await expect(main.getByRole("heading", { name: "某大型医药集团｜园区物流协同与内部运输调度平台" })).toBeVisible();
+
+  const anchors = [
+    "medical-campus-logistics",
+    "global-supply-chain",
+    "weighing-yard-management",
+    "chemical-digitalization",
+    "bulk-material-transport",
+    "pickup-scheduling",
+    "logistics-dispatch",
+    "air-express-mobile",
+  ];
+  await expect(main.locator(".experience-case-nav a")).toHaveCount(8);
+  for (const anchor of anchors) {
+    await expect(main.locator(`.experience-case-nav a[href="#${anchor}"]`)).toHaveCount(1);
+    await expect(main.locator(`#${anchor}`)).toHaveCount(1);
+  }
+  expect(await main.locator("#medical-campus-logistics").evaluate(
+    (element) => getComputedStyle(element).scrollMarginTop,
+  )).not.toBe("0px");
+
+  await expect(main.locator(".featured-experience-case")).toHaveCount(3);
   for (const heading of [
+    "园区物流协同与内部运输调度平台",
     "全球供应链运输与费用协同平台",
     "称重异常与智能出入场系统",
     "订单、运输与费用数字化管理平台",
     "大宗物料运输、称重与车辆轨迹监管平台",
-    "航空快递移动作业系统",
-    "制造业取货计划与自动调度系统",
-    "物流企业自动配载与运输调度系统",
+    "制造业取货计划与自动调度",
+    "物流企业自动配载与调度",
+    "航空快递移动作业",
   ]) {
     await expect(main.getByRole("heading", { name: heading })).toBeVisible();
   }
-  await expect(main.locator(".experience-capability-matrix article")).toHaveCount(9);
+  await expect(main.locator(".experience-capability-matrix article")).toHaveCount(11);
   await expect(main.getByText(/不代表相关企业与数程信息科技（常州）有限公司存在现有客户、合作或品牌授权关系/)).toBeVisible();
   await expect(main.getByText(/天合光能/)).toHaveCount(0);
   await expect(main.locator("img, .case-media")).toHaveCount(0);
@@ -160,6 +202,26 @@ test("all pages fit the four launch viewports with the correct navigation mode",
         clientWidth: document.documentElement.clientWidth,
       }));
       expect(dimensions.scrollWidth, `${item.path} at ${width}px`).toBeLessThanOrEqual(dimensions.clientWidth);
+    }
+    await page.goto("/");
+    const caseTypography = await page.locator(".featured-case").evaluate((card) => ({
+      body: Number.parseFloat(getComputedStyle(card.querySelector(".featured-case-overview p")!).fontSize),
+      project: Number.parseFloat(getComputedStyle(card.querySelector(".featured-case-index strong")!).fontSize),
+    }));
+    expect(caseTypography.body, `${width}px case body font`).toBeGreaterThanOrEqual(14);
+    expect(caseTypography.project, `${width}px project name font`).toBeGreaterThanOrEqual(15);
+    const projectNamesFit = await page.locator(".featured-case-index strong").evaluateAll(
+      (names) => names.every((name) => (
+        name.scrollWidth <= name.clientWidth
+        && getComputedStyle(name).whiteSpace !== "nowrap"
+      )),
+    );
+    expect(projectNamesFit, `${width}px project names remain readable`).toBe(true);
+    if (width >= 1366) {
+      const cardHeight = await page.locator(".featured-case").evaluate(
+        (card) => card.getBoundingClientRect().height,
+      );
+      expect(cardHeight, `${width}px hero case card height`).toBeLessThanOrEqual(700);
     }
     if (width <= 768) {
       await expect(page.getByRole("button", { name: "打开菜单" })).toBeVisible();
