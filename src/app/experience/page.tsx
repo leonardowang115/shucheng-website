@@ -63,6 +63,7 @@ function ExperienceCaseNav({ projects }: { projects: ProjectCase[] }) {
 }
 
 function DetailedFeaturedCase({ project }: { project: ProjectCase }) {
+  const titleId = `${project.id}-title`;
   const metadata = [
     ["行业", project.industry],
     ["时间", project.period],
@@ -81,91 +82,99 @@ function DetailedFeaturedCase({ project }: { project: ProjectCase }) {
     <article
       className="featured-project featured-experience-case"
       id={project.id}
+      aria-labelledby={titleId}
     >
-      <header className="experience-case-header">
-        <div>
-          <span className="case-client">{project.clientLabel}</span>
-          <h2>{project.detailTitle ?? project.title}</h2>
+      <header className="featured-case-header">
+        <div className="experience-case-header">
+          <div>
+            <span className="case-client">{project.clientLabel}</span>
+            <h2 id={titleId}>{project.detailTitle ?? project.title}</h2>
+          </div>
+          <span>{project.number} / 重点案例</span>
         </div>
-        <span>{project.number} / 重点案例</span>
+
+        <dl className={`case-meta-list${project.evolution ? " case-meta-long-term" : ""}`}>
+          {metadata.map(([label, value]) => (
+            <div className={project.evolution && label === "角色" ? "case-meta-wide" : undefined} key={label}>
+              <dt>{label}</dt><dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
       </header>
 
-      <dl className={`case-meta-list${project.evolution ? " case-meta-long-term" : ""}`}>
-        {metadata.map(([label, value]) => (
-          <div className={project.evolution && label === "角色" ? "case-meta-wide" : undefined} key={label}>
-            <dt>{label}</dt><dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="featured-case-body">
+        <div className="case-context-grid">
+          <section>
+            <h3>项目背景</h3>
+            {project.background?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </section>
+          <section>
+            <h3>核心问题</h3>
+            <ul className="case-problem-list">
+              {project.problems?.map((problem) => <li key={problem}>{problem}</li>)}
+            </ul>
+          </section>
+        </div>
 
-      <div className="case-context-grid">
-        <section>
-          <h3>项目背景</h3>
-          {project.background?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        {responsibilityParagraphs.length ? (
+          <section className="case-responsibility">
+            <h3>核心团队职责</h3>
+            {responsibilityParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </section>
+        ) : null}
+
+        {project.evolution && (
+          <section className="case-evolution">
+            <div>
+              <h3>{project.evolution.title}</h3>
+              <p>{project.evolution.description}</p>
+            </div>
+            <ol>
+              {project.evolution.stages.map((stage, index) => (
+                <li key={stage}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <strong>{stage}</strong>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        <section className="case-build">
+          <h3>建设内容</h3>
+          <div className="case-solution-grid">
+            {project.solutions?.map((solution, index) => (
+              <article key={solution.title}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <h4>{solution.title}</h4>
+                <p>{solution.description}</p>
+              </article>
+            ))}
+          </div>
         </section>
-        <section>
-          <h3>核心问题</h3>
-          <ul className="case-problem-list">
-            {project.problems?.map((problem) => <li key={problem}>{problem}</li>)}
-          </ul>
-        </section>
+
+        <CaseMediaGallery media={project.media} />
       </div>
 
-      {responsibilityParagraphs.length ? (
-        <section className="case-responsibility">
-          <h3>核心团队职责</h3>
-          {responsibilityParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      <footer className="featured-case-footer">
+        <section className={`case-scale${project.evolution ? " case-scale-expanded" : ""}`}>
+          <h3>项目范围与已确认事实</h3>
+          <ul>
+            {project.detailMetrics?.map((metric) => <li key={metric}>{metric}</li>)}
+          </ul>
         </section>
-      ) : null}
 
-      {project.evolution && (
-        <section className="case-evolution">
-          <div>
-            <h3>{project.evolution.title}</h3>
-            <p>{project.evolution.description}</p>
-          </div>
-          <ol>
-            {project.evolution.stages.map((stage, index) => (
-              <li key={stage}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <strong>{stage}</strong>
-              </li>
-            ))}
-          </ol>
+        <section className="case-outcome">
+          <h3>项目结果</h3>
+          {project.result?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </section>
-      )}
-
-      <section className="case-build">
-        <h3>建设内容</h3>
-        <div className="case-solution-grid">
-          {project.solutions?.map((solution, index) => (
-            <article key={solution.title}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <h4>{solution.title}</h4>
-              <p>{solution.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className={`case-scale${project.evolution ? " case-scale-expanded" : ""}`}>
-        <h3>项目范围与已确认事实</h3>
-        <ul>
-          {project.detailMetrics?.map((metric) => <li key={metric}>{metric}</li>)}
-        </ul>
-      </section>
-
-      <CaseMediaGallery media={project.media} />
-
-      <section className="case-outcome">
-        <h3>项目结果</h3>
-        {project.result?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-      </section>
+      </footer>
     </article>
   );
 }
 
 function ProjectCard({ project }: { project: ProjectCase }) {
+  const titleId = `${project.id}-title`;
   const evidence = [
     ["原来的问题", project.problemSummary],
     ["核心团队参与", project.participation],
@@ -175,22 +184,26 @@ function ProjectCard({ project }: { project: ProjectCase }) {
   ].filter((item): item is [string, string] => Boolean(item[1]));
 
   return (
-    <article className="project-case-card" id={project.id}>
-      <span className="case-client">{project.clientLabel}</span>
-      <span className="case-card-number">{project.number} / {project.industry}</span>
-      <h3>{project.detailTitle ?? project.title}</h3>
-      {evidence.length ? (
-        <dl className="case-evidence-list">
-          {evidence.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : <p>{project.summary}</p>}
-      <CapabilityTags items={project.capabilities} />
-      <CaseMediaGallery media={project.media} />
+    <article className="project-case-card" id={project.id} aria-labelledby={titleId}>
+      <header className="supporting-case-header">
+        <span className="case-client">{project.clientLabel}</span>
+        <span className="case-card-number">{project.number} / {project.industry}</span>
+        <h3 id={titleId}>{project.detailTitle ?? project.title}</h3>
+      </header>
+      <div className="supporting-case-body">
+        {evidence.length ? (
+          <dl className="case-evidence-list">
+            {evidence.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : <p>{project.summary}</p>}
+        <CapabilityTags items={project.capabilities} />
+        <CaseMediaGallery media={project.media} />
+      </div>
     </article>
   );
 }
@@ -226,7 +239,7 @@ export default function ExperiencePage() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section experience-featured-section">
         <div className="shell">
           <SectionTitle
             eyebrow="三个重点案例"
@@ -241,7 +254,7 @@ export default function ExperiencePage() {
         </div>
       </section>
 
-      <section className="section section-gray">
+      <section className="section section-gray experience-supporting-section">
         <div className="shell">
           <SectionTitle
             eyebrow="两个行业应用案例"
@@ -253,7 +266,7 @@ export default function ExperiencePage() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section experience-supporting-section experience-supporting-section-light">
         <div className="shell">
           <SectionTitle eyebrow="三个其他参与项目" title="更多企业业务系统实践" />
           <div className="other-project-grid">
@@ -262,7 +275,7 @@ export default function ExperiencePage() {
         </div>
       </section>
 
-      <section className="section section-gray">
+      <section className="section section-gray experience-capabilities-section">
         <div className="shell">
           <SectionTitle
             eyebrow="能力矩阵"

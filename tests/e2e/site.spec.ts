@@ -218,6 +218,72 @@ test("experience page presents the complete anonymous project experience system"
   await expect(main.locator("img, .case-media")).toHaveCount(0);
 });
 
+test("experience cases render as visually distinct chapters", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "single cross-viewport visual hierarchy audit");
+
+  for (const width of [1920, 1440, 1366, 1024, 768, 390, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/experience");
+
+    const featuredCases = page.locator(".featured-experience-case");
+    await expect(featuredCases).toHaveCount(3);
+    for (const project of await featuredCases.all()) {
+      await expect(project.locator(":scope > .featured-case-header")).toHaveCount(1);
+      await expect(project.locator(":scope > .featured-case-body")).toHaveCount(1);
+      await expect(project.locator(":scope > .featured-case-footer")).toHaveCount(1);
+      await expect(project).toHaveAttribute("aria-labelledby", /-title$/);
+    }
+
+    const featuredLayout = await page.locator(".featured-experience-list").evaluate((list) => {
+      const projects = [...list.querySelectorAll<HTMLElement>(":scope > article")];
+      const style = getComputedStyle(list);
+      return {
+        gap: Number.parseFloat(style.rowGap),
+        firstBorder: Number.parseFloat(getComputedStyle(projects[0]).borderTopWidth),
+        sectionBackground: getComputedStyle(list.closest("section")!).backgroundColor,
+        cardBackground: getComputedStyle(projects[0]).backgroundColor,
+        chapterDistance: projects[1].getBoundingClientRect().top - projects[0].getBoundingClientRect().bottom,
+      };
+    });
+    const minimumFeaturedGap = width > 900 ? 64 : width > 600 ? 48 : 36;
+    expect(featuredLayout.gap, `${width}px featured chapter gap`).toBeGreaterThanOrEqual(minimumFeaturedGap);
+    expect(featuredLayout.chapterDistance, `${width}px chapter distance`).toBeGreaterThanOrEqual(
+      featuredLayout.gap - 1,
+    );
+    expect(featuredLayout.firstBorder, `${width}px featured emphasis`).toBeGreaterThanOrEqual(4);
+    expect(featuredLayout.sectionBackground).not.toBe(featuredLayout.cardBackground);
+
+    const supportingCases = page.locator(".project-case-card");
+    await expect(supportingCases).toHaveCount(5);
+    for (const project of await supportingCases.all()) {
+      await expect(project.locator(":scope > .supporting-case-header")).toHaveCount(1);
+      await expect(project.locator(":scope > .supporting-case-body")).toHaveCount(1);
+    }
+
+    const supportingGrid = await page.locator(".other-project-grid").evaluate((grid) => ({
+      columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+      gap: Number.parseFloat(getComputedStyle(grid).gap),
+      cardBorder: Number.parseFloat(
+        getComputedStyle(grid.querySelector(".project-case-card")!).borderTopWidth,
+      ),
+    }));
+    const expectedSupportingColumns = width > 900 ? 3 : width > 600 ? 2 : 1;
+    expect(supportingGrid.columns, `${width}px supporting columns`).toBe(expectedSupportingColumns);
+    expect(supportingGrid.gap).toBeGreaterThanOrEqual(18);
+    expect(supportingGrid.cardBorder).toBeGreaterThanOrEqual(3);
+
+    const capabilityGap = await page.locator(".experience-capability-matrix").evaluate(
+      (matrix) => Number.parseFloat(getComputedStyle(matrix).gap),
+    );
+    expect(capabilityGap).toBeGreaterThanOrEqual(12);
+
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(hasHorizontalOverflow, `${width}px horizontal overflow`).toBe(false);
+  }
+});
+
 test("global supply chain case presents its confirmed six-phase evolution", async ({ page }) => {
   await page.goto("/experience");
   const project = page.locator("#global-supply-chain");
