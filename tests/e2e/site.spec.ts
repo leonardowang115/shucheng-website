@@ -218,6 +218,58 @@ test("experience page presents the complete anonymous project experience system"
   await expect(main.locator("img, .case-media")).toHaveCount(0);
 });
 
+test("global supply chain case presents its confirmed six-phase evolution", async ({ page }) => {
+  await page.goto("/experience");
+  const project = page.locator("#global-supply-chain");
+
+  for (const metadata of [
+    ["时间", "2021—2026"],
+    ["项目阶段", "累计六期建设"],
+    ["业务范围", "国内及海外业务"],
+    ["状态", "持续运行与迭代中"],
+  ]) {
+    await expect(project.locator("dt", { hasText: metadata[0] })).toBeVisible();
+    await expect(project.locator("dd", { hasText: metadata[1] })).toBeVisible();
+  }
+
+  await expect(project.getByText(/最初以国内运输为主，随着业务持续发展，逐步扩展至欧洲、北美、中东和非洲/)).toBeVisible();
+  await expect(project.locator(".case-problem-list li")).toHaveCount(9);
+  await expect(project.locator(".case-responsibility p")).toHaveCount(3);
+  await expect(project.locator(".case-solution-grid > article")).toHaveCount(7);
+
+  const evolution = project.locator(".case-evolution");
+  await expect(evolution.getByRole("heading", { name: "从国内运输到全球供应链协同" })).toBeVisible();
+  await expect(evolution.getByText(
+    "2021—2026累计推进六期建设，系统随业务区域和管理范围持续扩展。",
+    { exact: true },
+  )).toBeVisible();
+  await expect(evolution.locator("li")).toHaveCount(6);
+  for (const stage of [
+    "国内运输业务线上化",
+    "发货需求与仓储运输协同",
+    "国际运输及外部合作方协同",
+    "欧洲当地运输业务扩展",
+    "北美、中东和非洲业务扩展",
+    "费用、结算、财务及经营数据持续完善",
+  ]) {
+    await expect(evolution.getByText(stage, { exact: true })).toBeVisible();
+  }
+
+  for (const fact of [
+    "2021—2026",
+    "累计六期建设",
+    "国内及海外业务",
+    "欧洲、北美、中东、非洲",
+    "项目范围内承运商协同",
+    "持续运行与迭代中",
+  ]) {
+    await expect(project.locator(".case-scale").getByText(fact, { exact: true })).toBeVisible();
+  }
+  await expect(project.locator(".case-outcome p")).toHaveCount(3);
+  await expect(project.getByText(/完全统一|彻底解决|大幅降低|显著节省|全球所有业务|百分之百自动对接/)).toHaveCount(0);
+  await expect(project.getByText(/订单数量|用户数量|仓库数量|承运商数量|四大洲/)).toHaveCount(0);
+});
+
 test("booking safely falls back to a direct call when the service is not configured", async ({ page }) => {
   await page.goto("/contact");
   await page.getByRole("button", { name: /15 分钟/ }).click();

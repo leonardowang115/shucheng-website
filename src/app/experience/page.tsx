@@ -66,9 +66,16 @@ function DetailedFeaturedCase({ project }: { project: ProjectCase }) {
   const metadata = [
     ["行业", project.industry],
     ["时间", project.period],
+    ["项目阶段", project.phaseLabel],
+    ["业务范围", project.scopeLabel],
     ["角色", project.role],
     ["状态", project.status],
   ].filter((item): item is [string, string] => Boolean(item[1]));
+  const responsibilityParagraphs = Array.isArray(project.responsibility)
+    ? project.responsibility
+    : project.responsibility
+      ? [project.responsibility]
+      : [];
 
   return (
     <article
@@ -83,9 +90,11 @@ function DetailedFeaturedCase({ project }: { project: ProjectCase }) {
         <span>{project.number} / 重点案例</span>
       </header>
 
-      <dl className="case-meta-list">
+      <dl className={`case-meta-list${project.evolution ? " case-meta-long-term" : ""}`}>
         {metadata.map(([label, value]) => (
-          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+          <div className={project.evolution && label === "角色" ? "case-meta-wide" : undefined} key={label}>
+            <dt>{label}</dt><dd>{value}</dd>
+          </div>
         ))}
       </dl>
 
@@ -102,10 +111,27 @@ function DetailedFeaturedCase({ project }: { project: ProjectCase }) {
         </section>
       </div>
 
-      {project.responsibility && (
+      {responsibilityParagraphs.length ? (
         <section className="case-responsibility">
           <h3>核心团队职责</h3>
-          <p>{project.responsibility}</p>
+          {responsibilityParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </section>
+      ) : null}
+
+      {project.evolution && (
+        <section className="case-evolution">
+          <div>
+            <h3>{project.evolution.title}</h3>
+            <p>{project.evolution.description}</p>
+          </div>
+          <ol>
+            {project.evolution.stages.map((stage, index) => (
+              <li key={stage}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <strong>{stage}</strong>
+              </li>
+            ))}
+          </ol>
         </section>
       )}
 
@@ -122,7 +148,7 @@ function DetailedFeaturedCase({ project }: { project: ProjectCase }) {
         </div>
       </section>
 
-      <section className="case-scale">
+      <section className={`case-scale${project.evolution ? " case-scale-expanded" : ""}`}>
         <h3>项目范围与已确认事实</h3>
         <ul>
           {project.detailMetrics?.map((metric) => <li key={metric}>{metric}</li>)}
