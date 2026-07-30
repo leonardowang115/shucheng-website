@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const pages = [
-  { path: "/", heading: "让复杂的业务" },
+  { path: "/", heading: "订单不漏，库存可查" },
   { path: "/solutions", heading: "从影响经营的具体环节开始" },
   { path: "/experience", heading: "来自真实企业项目的一线经验" },
   { path: "/about", heading: "解决问题，而不是增加一套没人愿意用的软件" },
@@ -64,40 +64,45 @@ test("interactive homepage controls and booking duration choices work", async ({
   await expect(page.getByRole("heading", { name: "选择日期和时间" })).toBeVisible();
 });
 
-test("homepage hero lets visitors browse all eight anonymous projects", async ({ page }) => {
+test("homepage hero leads with business outcomes and three project experience previews", async ({ page }) => {
   await page.goto("/");
+  const hero = page.locator(".hero");
+  const copy = hero.locator(".hero-copy");
   const card = page.locator(".featured-case");
+
+  await expect(copy.getByText("不要再只靠 Excel、邮件和微信群管理业务", { exact: true })).toBeVisible();
+  await expect(copy.getByRole("heading", {
+    level: 1,
+    name: "订单不漏，库存可查， 发货和经营情况随时有数",
+  })).toBeVisible();
+  await expect(copy.getByText(/数程帮助企业把分散的订单、库存、发货、运输和经营数据连接起来/)).toBeVisible();
+  await expect(copy.getByText(/不会提系统需求也没关系，我们先提供可交互原型/)).toBeVisible();
+  await expect(copy.locator(".hero-advantages article")).toHaveCount(3);
+  for (const advantage of ["按实际业务定制", "先看原型再开发", "首版通常约4周"]) {
+    await expect(copy.getByRole("heading", { name: advantage })).toBeVisible();
+  }
+  await expect(copy.getByText(/核心需求明确、资料齐全时，约4周形成首个可用版本/)).toBeVisible();
+  await expect(copy.getByRole("link", { name: "直接电话沟通" })).toHaveAttribute("href", "tel:13182730823");
+  await expect(copy.getByRole("link", { name: "预约通话" })).toHaveAttribute("href", "/contact#booking");
+
   await expect(card.getByText("核心团队真实项目经验", { exact: true })).toBeVisible();
-  await expect(card.getByRole("link", { name: "查看全部项目" })).toHaveAttribute("href", "/experience");
-  await expect(card.getByText("8个真实企业项目", { exact: true })).toBeVisible();
-  await expect(card.locator(".featured-case-index button")).toHaveCount(8);
-
-  const preview = card.locator(".featured-case-preview");
-  await expect(card.getByRole("button", { name: /01 医药制造/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(preview.getByRole("heading", { name: "园区物流协同与内部运输调度" })).toBeVisible();
-  await expect(preview.getByRole("link", { name: "查看该项目经验" })).toHaveAttribute(
-    "href",
-    "/experience#medical-campus-logistics",
-  );
-
-  await card.getByRole("button", { name: /02 新能源/ }).click();
-  await expect(card.getByRole("button", { name: /02 新能源/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(preview.getByRole("heading", { name: "全球供应链运输与费用协同" })).toBeVisible();
-  await expect(preview.getByText("国内及国际运输", { exact: true })).toBeVisible();
-  await expect(preview.getByRole("link", { name: "查看该项目经验" })).toHaveAttribute(
-    "href",
-    "/experience#global-supply-chain",
-  );
-
-  const metalProject = card.getByRole("button", { name: /03 金属制造/ });
-  await metalProject.focus();
-  await page.keyboard.press("Enter");
-  await expect(metalProject).toHaveAttribute("aria-pressed", "true");
-  await expect(preview.getByRole("heading", { name: "称重异常与智能出入场" })).toBeVisible();
-  await page.waitForTimeout(700);
-  await expect(metalProject).toHaveAttribute("aria-pressed", "true");
-
+  await expect(card.getByText("20+", { exact: true })).toBeVisible();
+  await expect(card.getByText("企业级项目", { exact: true })).toBeVisible();
+  await expect(card.getByText("核心团队累计参与的企业级项目", { exact: true })).toBeVisible();
+  await expect(card.getByText("核心团队累计参与20+个企业级项目", { exact: true })).toHaveClass(/sr-only/);
+  await expect(card.locator(".featured-project-link")).toHaveCount(3);
+  for (const project of [
+    ["园区物流与内部运输调度", "/experience#medical-campus-logistics"],
+    ["全球供应链运输与费用协同", "/experience#global-supply-chain"],
+    ["称重异常与智能出入场", "/experience#weighing-yard-management"],
+  ]) {
+    await expect(card.getByRole("link", { name: new RegExp(project[0]) })).toHaveAttribute("href", project[1]);
+  }
+  await expect(card.getByRole("link", { name: "查看全部项目经验" })).toHaveAttribute("href", "/experience");
+  await expect(card.getByRole("link", { name: "查看全部项目经验" })).toHaveCount(1);
   await expect(card.getByText("核心团队成员过往参与项目，客户信息因保密要求采用行业化描述。", { exact: true })).toBeVisible();
+  await expect(card.locator("button, .featured-case-index, .featured-case-preview")).toHaveCount(0);
+  await expect(card.getByText("8个真实企业项目", { exact: true })).toHaveCount(0);
   await expect(card.locator("img, .case-media")).toHaveCount(0);
 });
 
@@ -156,10 +161,15 @@ test("booking safely falls back to a direct call when the service is not configu
   await expect(page.getByText(/503|环境变量|Supabase|技术错误/)).toHaveCount(0);
 });
 
-test("homepage hero title keeps its two intentional lines across common widths", async ({ page }) => {
-  for (const width of [320, 390, 768, 900, 1024, 1440]) {
+test("homepage hero keeps its visual hierarchy across launch widths", async ({ page }) => {
+  for (const width of [1920, 1440, 1366, 1024, 768, 390, 375]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
+    const pageWidth = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(pageWidth.scrollWidth, `${width}px page overflow`).toBeLessThanOrEqual(pageWidth.clientWidth);
     const titleParts = page.locator(".hero h1 > *");
     await expect(titleParts).toHaveCount(2);
     for (const part of await titleParts.all()) {
@@ -169,10 +179,49 @@ test("homepage hero title keeps its two intentional lines across common widths",
           display: style.display,
           height: element.getBoundingClientRect().height,
           lineHeight: Number.parseFloat(style.lineHeight),
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
         };
       });
       expect(metrics.display, `${width}px title part display`).toBe("block");
-      expect(metrics.height, `${width}px title part wrapped`).toBeLessThanOrEqual(metrics.lineHeight * 1.15);
+      expect(metrics.scrollWidth, `${width}px title part overflow`).toBeLessThanOrEqual(metrics.clientWidth);
+      expect(metrics.height, `${width}px title part height`).toBeLessThanOrEqual(
+        metrics.lineHeight * (width >= 768 ? 1.15 : 2.15),
+      );
+    }
+    const gridColumnCount = await page.locator(".hero-grid").evaluate(
+      (grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+    );
+    expect(gridColumnCount, `${width}px hero columns`).toBe(width >= 1366 ? 2 : 1);
+    await expect(page.locator(".hero-advantages article")).toHaveCount(3);
+    await expect(page.locator(".featured-project-link")).toHaveCount(3);
+    const rightTypography = await page.locator(".featured-case").evaluate((card) => ({
+      body: Number.parseFloat(getComputedStyle(card.querySelector(".featured-case-summary p")!).fontSize),
+      project: Number.parseFloat(getComputedStyle(card.querySelector(".featured-project-link strong")!).fontSize),
+    }));
+    expect(rightTypography.body, `${width}px preview body font`).toBeGreaterThanOrEqual(14);
+    expect(rightTypography.project, `${width}px preview project font`).toBeGreaterThanOrEqual(15);
+    if (width >= 1366) {
+      const heights = await page.locator(".hero-grid").evaluate((grid) => ({
+        copy: grid.querySelector(".hero-copy")!.getBoundingClientRect().height,
+        card: grid.querySelector(".featured-case")!.getBoundingClientRect().height,
+      }));
+      expect(heights.card, `${width}px preview card balance`).toBeLessThanOrEqual(heights.copy + 80);
+    }
+    for (const action of await page.locator(".hero-copy .button").all()) {
+      expect(await action.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
+    }
+    if (width <= 768) {
+      await page.locator(".hero-copy .button-row").evaluate((element) => {
+        document.documentElement.style.scrollBehavior = "auto";
+        element.scrollIntoView({ block: "center" });
+      });
+      const overlap = await page.evaluate(() => {
+        const actionBounds = document.querySelector(".hero-copy .button-row")!.getBoundingClientRect();
+        const fixedBarBounds = document.querySelector(".mobile-cta")!.getBoundingClientRect();
+        return Math.max(0, actionBounds.bottom - fixedBarBounds.top);
+      });
+      expect(overlap, `${width}px fixed phone bar overlap`).toBe(0);
     }
   }
 });
@@ -204,25 +253,8 @@ test("all pages fit the four launch viewports with the correct navigation mode",
       expect(dimensions.scrollWidth, `${item.path} at ${width}px`).toBeLessThanOrEqual(dimensions.clientWidth);
     }
     await page.goto("/");
-    const caseTypography = await page.locator(".featured-case").evaluate((card) => ({
-      body: Number.parseFloat(getComputedStyle(card.querySelector(".featured-case-overview p")!).fontSize),
-      project: Number.parseFloat(getComputedStyle(card.querySelector(".featured-case-index strong")!).fontSize),
-    }));
-    expect(caseTypography.body, `${width}px case body font`).toBeGreaterThanOrEqual(14);
-    expect(caseTypography.project, `${width}px project name font`).toBeGreaterThanOrEqual(15);
-    const projectNamesFit = await page.locator(".featured-case-index strong").evaluateAll(
-      (names) => names.every((name) => (
-        name.scrollWidth <= name.clientWidth
-        && getComputedStyle(name).whiteSpace !== "nowrap"
-      )),
-    );
-    expect(projectNamesFit, `${width}px project names remain readable`).toBe(true);
-    if (width >= 1366) {
-      const cardHeight = await page.locator(".featured-case").evaluate(
-        (card) => card.getBoundingClientRect().height,
-      );
-      expect(cardHeight, `${width}px hero case card height`).toBeLessThanOrEqual(700);
-    }
+    await expect(page.locator(".featured-project-link")).toHaveCount(3);
+    await expect(page.locator(".featured-case-index, .featured-case-preview")).toHaveCount(0);
     if (width <= 768) {
       await expect(page.getByRole("button", { name: "打开菜单" })).toBeVisible();
       await expect(page.locator(".desktop-nav")).toBeHidden();

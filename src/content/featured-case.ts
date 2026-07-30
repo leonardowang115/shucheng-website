@@ -28,6 +28,10 @@ export type ProjectCase = {
   capabilities: string[];
   previewCapabilities?: string[];
   previewFacts?: string[];
+  heroPreview?: {
+    title: string;
+    fact: string;
+  };
   metrics?: CaseMetric[];
   detailMetrics?: string[];
   background?: string[];
@@ -45,6 +49,19 @@ export const experienceDisclaimer =
 
 export const compactExperienceDisclaimer =
   "核心团队成员过往参与项目，客户信息因保密要求采用行业化描述。";
+
+export const projectExperienceSummary = {
+  totalLabel: "20+",
+  unitLabel: "企业级项目",
+  description: "核心团队累计参与的企业级项目",
+  accessibleDescription: "核心团队累计参与20+个企业级项目",
+  industries: "覆盖新能源、医药、制造、化工、物流等行业的真实业务场景。",
+  featuredProjectIds: [
+    "medical-campus-logistics",
+    "global-supply-chain",
+    "weighing-yard-management",
+  ],
+} as const;
 
 const medicalCampusLogistics: ProjectCase = {
   id: "medical-campus-logistics",
@@ -65,6 +82,10 @@ const medicalCampusLogistics: ProjectCase = {
   status: "已正式上线并持续运行",
   capabilities: ["车辆预约", "排队叫号", "内部运输调度", "叉车任务分发"],
   previewFacts: ["15个园区", "约20个月台", "约50台车辆与叉车", "持续运行中"],
+  heroPreview: {
+    title: "园区物流与内部运输调度",
+    fact: "15个园区 · 约20个月台 · 车辆与叉车协同",
+  },
   metrics: [
     { value: "15个园区", label: "覆盖范围" },
     { value: "约20个月台", label: "作业节点" },
@@ -150,6 +171,10 @@ const globalSupplyChain: ProjectCase = {
   ],
   previewCapabilities: ["国内及国际运输", "海外当地执行", "运输费用", "多系统协同"],
   previewFacts: ["跨事业部、跨区域", "国内、国际与海外当地运输"],
+  heroPreview: {
+    title: "全球供应链运输与费用协同",
+    fact: "国内、国际与海外当地运输统一管理",
+  },
   result: [
     "为不同事业部和不同区域的运输执行、费用管理及数据分析提供统一的业务与数据基础。",
   ],
@@ -180,6 +205,10 @@ const weighingYardManagement: ProjectCase = {
   ],
   previewCapabilities: ["多次过磅", "异常预警", "智能道闸", "门岗与仓库协同"],
   previewFacts: ["多工厂收发货", "业务状态与道闸联动"],
+  heroPreview: {
+    title: "称重异常与智能出入场",
+    fact: "多次过磅预警 · 门岗协同 · 道闸联动",
+  },
   result: [
     "通过过磅异常规则降低多发、漏发和重量异常风险，并通过业务状态与道闸联动，减少门岗及仓管的重复查验。",
   ],

@@ -16,11 +16,16 @@ const differences = [
   ["在现有基础上优化", "能连接和改造的系统，优先利用，不轻易推倒重来。"],
 ];
 const delivery = ["初步沟通", "判断方向", "付费方案与原型", "迭代开发", "分阶段验收", "部署与支持"];
+const heroAdvantages = [
+  ["按实际业务定制", "不要求企业迁就固定软件。"],
+  ["先看原型再开发", "先确认流程和页面，再进入正式开发。"],
+  ["首版通常约4周", "核心需求明确、资料齐全时，约4周形成首个可用版本。"],
+] as const;
 
 export default function Home() {
   return <div className="home-page">
     <section className="hero"><div className="shell hero-grid">
-      <div className="hero-copy"><p className="eyebrow">业务流程优化 · 管理工具定制 · 系统建设</p><h1><span>让复杂的业务，</span><em>变得清晰、准确、可控</em></h1><p className="lead">数程根据企业实际流程，解决订单、库存、发货、运输和经营报表中的错漏、延误与信息割裂，减少错发漏发、库存积压和滞后的经营判断。</p><p className="hero-note">先判断问题，再决定优化流程、改造现有系统，还是建设新的管理工具。</p><div className="button-row"><AnalyticsLink className="button" href={`tel:${company.phone}`} event="phone_click"><Phone/>直接电话沟通</AnalyticsLink><AnalyticsLink className="button button-outline" href="/contact#booking" event="booking_open">预约通话<Arrow/></AnalyticsLink></div></div>
+      <div className="hero-copy"><p className="hero-kicker">不要再只靠 Excel、邮件和微信群管理业务</p><h1><span>订单不漏，库存可查，</span><em>发货和经营情况随时有数</em></h1><div className="hero-description"><p>数程帮助企业把分散的订单、库存、发货、运输和经营数据连接起来，减少重复录入、信息传错、进度不清和月底反复对账。</p><p>不套固定软件，按照企业实际流程定制。不会提系统需求也没关系，我们先提供可交互原型，方向确认后再开始开发。</p></div><div className="hero-advantages">{heroAdvantages.map((advantage,index)=><article key={advantage[0]}><span>{String(index+1).padStart(2,"0")}</span><h2>{advantage[0]}</h2><p>{advantage[1]}</p></article>)}</div><div className="button-row hero-actions"><AnalyticsLink className="button" href={`tel:${company.phone}`} event="phone_click"><Phone/>直接电话沟通</AnalyticsLink><AnalyticsLink className="button button-outline" href="/contact#booking" event="booking_open">预约通话<Arrow/></AnalyticsLink></div></div>
       <FeaturedCaseCard/>
     </div></section>
     <section className="proof"><div className="shell proof-row"><div><span>核心团队企业级项目经验</span><p>{experiencePositioning.total}，{experiencePositioning.industries}</p></div><ul>{["企业供应链执行","园区物流协同","异常与费用管理","多系统数据协同"].map(x=><li key={x}>{x}</li>)}</ul></div></section>
