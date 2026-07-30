@@ -1,13 +1,13 @@
 import Link from "next/link";
 import {
   compactExperienceDisclaimer,
-  projectCases,
   projectExperienceSummary,
+  selectedProjectCases,
 } from "@/content/featured-case";
 
 export function FeaturedCaseCard() {
   const featuredProjects = projectExperienceSummary.featuredProjectIds.flatMap((id) => {
-    const project = projectCases.find((item) => item.published && item.id === id);
+    const project = selectedProjectCases.find((item) => item.id === id);
     if (!project?.heroPreview) return [];
     return [{
       id: project.id,
@@ -23,12 +23,12 @@ export function FeaturedCaseCard() {
       </div>
 
       <div className="featured-case-summary">
-        <p className="sr-only">{projectExperienceSummary.accessibleDescription}</p>
+        <p className="sr-only">{projectExperienceSummary.headline}</p>
         <div className="featured-case-number" aria-hidden="true">
           <strong>{projectExperienceSummary.totalLabel}</strong>
           <span>{projectExperienceSummary.unitLabel}</span>
         </div>
-        <p aria-hidden="true">{projectExperienceSummary.description}</p>
+        <p aria-hidden="true">{projectExperienceSummary.cardDescription}</p>
         <p>{projectExperienceSummary.industries}</p>
       </div>
 

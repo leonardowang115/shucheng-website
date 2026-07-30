@@ -6,8 +6,9 @@ import { SectionTitle } from "@/components/section";
 import {
   experiencePositioning,
   homeExperienceDirections,
+  projectExperienceSummary,
 } from "@/content/featured-case";
-import { company, faqs, problems, solutions } from "@/content/site";
+import { company, deliveryTiming, faqs, problems, solutions } from "@/content/site";
 
 const differences = [
   ["深度业务适配", "从真实流程和管理目标出发，不让业务迁就固定模板。"],
@@ -18,8 +19,8 @@ const differences = [
 const delivery = ["初步沟通", "判断方向", "付费方案与原型", "迭代开发", "分阶段验收", "部署与支持"];
 const heroAdvantages = [
   ["按实际业务定制", "不要求企业迁就固定软件。"],
-  ["先看原型再开发", "先确认流程和页面，再进入正式开发。"],
-  ["首版通常约4周", "核心需求明确、资料齐全时，约4周形成首个可用版本。"],
+  [deliveryTiming.prototypeTitle, deliveryTiming.prototypeCondition],
+  ["确认方向再开发", "先确认流程和页面，降低正式开发后发现方向不适合的风险。"],
 ] as const;
 
 export default function Home() {
@@ -28,13 +29,13 @@ export default function Home() {
       <div className="hero-copy"><p className="hero-kicker">不要再只靠 Excel、邮件和微信群管理业务</p><h1><span>订单不漏，库存可查，</span><em>发货和经营情况随时有数</em></h1><div className="hero-description"><p>数程帮助企业把分散的订单、库存、发货、运输和经营数据连接起来，减少重复录入、信息传错、进度不清和月底反复对账。</p><p>不套固定软件，按照企业实际流程定制。不会提系统需求也没关系，我们先提供可交互原型，方向确认后再开始开发。</p></div><div className="hero-advantages">{heroAdvantages.map((advantage,index)=><article key={advantage[0]}><span>{String(index+1).padStart(2,"0")}</span><h2>{advantage[0]}</h2><p>{advantage[1]}</p></article>)}</div><div className="button-row hero-actions"><AnalyticsLink className="button" href={`tel:${company.phone}`} event="phone_click"><Phone/>直接电话沟通</AnalyticsLink><AnalyticsLink className="button button-outline" href="/contact#booking" event="booking_open">预约通话<Arrow/></AnalyticsLink></div></div>
       <FeaturedCaseCard/>
     </div></section>
-    <section className="proof"><div className="shell proof-row"><div><span>核心团队企业级项目经验</span><p>{experiencePositioning.total}，{experiencePositioning.industries}</p></div><ul>{["企业供应链执行","园区物流协同","异常与费用管理","多系统数据协同"].map(x=><li key={x}>{x}</li>)}</ul></div></section>
+    <section className="proof"><div className="shell proof-row"><div><span>来自企业级项目的一线经验</span><p>核心团队项目经验覆盖订单、仓储、园区物流、运输执行、自动调度、费用管理、异常预警和多系统协同。</p></div><ul>{homeExperienceDirections.map((direction)=><li key={direction.title}>{direction.title}</li>)}</ul></div></section>
     <section className="section"><div className="shell"><SectionTitle eyebrow="经营难题" title="经营损失，往往从反复发生的错漏开始" intro="问题不一定是缺少软件，而是流程、信息和现有系统没有真正连起来。"/><div className="problem-grid">{problems.map(p=><article className="problem-card" key={p.title}><span>{p.n}</span><h3>{p.title}</h3><p>{p.text}</p><div><small>经营影响</small>{p.impact}</div></article>)}</div></div></section>
     <section className="section section-gray"><div className="shell"><SectionTitle eyebrow="解决方案" title="围绕实际业务解决问题，不套用一套固定产品" intro="从影响交付、库存、客户、现金和利润的关键环节开始。"/><div className="solution-grid">{solutions.map((s,i)=><AnalyticsLink event="solution_view" eventData={{solution:s.id}} href={`/solutions#${s.id}`} className="solution-card" key={s.id}><span>0{i+1}</span><h3>{s.title}</h3><p>{s.intro}</p><b>了解如何处理 <Arrow/></b></AnalyticsLink>)}</div></div></section>
     <section className="section dark-section"><div className="shell difference-grid"><div><SectionTitle eyebrow="数程的方式" title="系统适应业务，业务不迁就软件"/><p className="difference-summary">标准软件通常要求企业适应固定流程，传统开发往往先收需求再写代码。数程先判断真正影响经营的问题，用可交互原型确认方向，再分阶段投入。</p></div><div className="difference-list">{differences.map((d,i)=><div key={d[0]}><span>0{i+1}</span><h3>{d[0]}</h3><p>{d[1]}</p></div>)}</div></div></section>
     <section className="section"><div className="shell"><SectionTitle eyebrow="业务演示" title="一次订单变化，如何同步到库存、发货和运输" intro="客户修改订单数量，原仓库库存不足，需要拆分两个仓库发货。"/><BusinessDemo/></div></section>
-    <section className="section section-gray"><div className="shell experience-grid"><div><SectionTitle eyebrow="项目经验" title="来自真实企业项目的一线经验"/><p>{experiencePositioning.industries}</p><p>{experiencePositioning.coverage}</p><AnalyticsLink event="experience_view" href="/experience" className="text-link">查看项目经验 <Arrow/></AnalyticsLink></div><div className="experience-evidence" aria-label="核心团队经验摘要">{homeExperienceDirections.map((direction, index) => <article key={direction.title}><span>方向 {String(index + 1).padStart(2, "0")}</span><strong>{direction.title}</strong><p>{direction.description}</p></article>)}</div></div></section>
-    <section className="section"><div className="shell"><SectionTitle eyebrow="交付方式" title="先判断，后投入；先看见，再开发"/><ol className="delivery">{delivery.map((x,i)=><li key={x}><b>{String(i+1).padStart(2,"0")}</b><span>{x}</span></li>)}</ol><div className="assurances">{["核心团队直接参与","范围和验收提前明确","阶段成果持续可见","正式系统支持客户独立环境","数据和源码边界提前约定","全国远程交付","长三角及重要项目可现场沟通"].map(x=><span key={x}>✓ {x}</span>)}</div></div></section>
+    <section className="section section-gray"><div className="shell experience-grid"><div><SectionTitle eyebrow="项目经验" title="来自真实企业项目的一线经验"/><p>{projectExperienceSummary.description}。</p><p>{experiencePositioning.coverage}</p><AnalyticsLink event="experience_view" href="/experience" className="text-link">查看项目经验 <Arrow/></AnalyticsLink></div><div className="experience-evidence" aria-label="核心团队经验摘要">{homeExperienceDirections.map((direction, index) => <article key={direction.title}><span>方向 {String(index + 1).padStart(2,"0")}</span><strong>{direction.title}</strong><p>{direction.description}</p></article>)}</div></div></section>
+    <section className="section"><div className="shell"><SectionTitle eyebrow="交付方式" title="先判断，后投入；先看见，再开发"/><ol className="delivery">{delivery.map((x,i)=><li key={x}><b>{String(i+1).padStart(2,"0")}</b><span>{x}</span></li>)}</ol><div className="delivery-guidance"><div><strong>{deliveryTiming.prototypeCommitment}</strong><p>{deliveryTiming.prototypeExplanation}</p><p>{deliveryTiming.developmentGate}</p></div><p>{deliveryTiming.firstVersion}</p></div><div className="assurances">{["核心团队直接参与","范围和验收提前明确","阶段成果持续可见","正式系统支持客户独立环境","数据和源码边界提前约定","全国远程交付","长三角及重要项目可现场沟通"].map(x=><span key={x}>✓ {x}</span>)}</div></div></section>
     <section className="section section-gray"><div className="shell faq-layout"><SectionTitle eyebrow="常见问题" title="沟通前，您可能想知道"/><div>{faqs.map((x,i)=><details key={x.q} open={i===0}><summary>{x.q}<span>＋</span></summary><p>{x.a}</p></details>)}</div></div></section>
     <section className="final-cta"><div className="shell"><p className="eyebrow">从一次简单沟通开始</p><h2>先聊清问题，再决定是否需要做系统</h2><p>不需要提前整理完整需求。简单说明目前最难管理、最容易出错或最影响业务的环节，数程会先帮助判断问题是否值得继续投入。</p><div className="button-row center-row"><AnalyticsLink className="button button-light" href={`tel:${company.phone}`} event="phone_click">立即拨打</AnalyticsLink><AnalyticsLink className="button button-ghost" href="/contact?duration=15#booking" event="booking_duration_15">预约15分钟</AnalyticsLink><AnalyticsLink className="button button-ghost" href="/contact?duration=30#booking" event="booking_duration_30">预约30分钟</AnalyticsLink></div></div></section>
   </div>;

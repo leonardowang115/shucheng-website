@@ -78,10 +78,14 @@ test("homepage hero leads with business outcomes and three project experience pr
   await expect(copy.getByText(/数程帮助企业把分散的订单、库存、发货、运输和经营数据连接起来/)).toBeVisible();
   await expect(copy.getByText(/不会提系统需求也没关系，我们先提供可交互原型/)).toBeVisible();
   await expect(copy.locator(".hero-advantages article")).toHaveCount(3);
-  for (const advantage of ["按实际业务定制", "先看原型再开发", "首版通常约4周"]) {
+  for (const advantage of ["按实际业务定制", "10天内看到原型", "确认方向再开发"]) {
     await expect(copy.getByRole("heading", { name: advantage })).toBeVisible();
   }
-  await expect(copy.getByText(/核心需求明确、资料齐全时，约4周形成首个可用版本/)).toBeVisible();
+  await expect(copy.getByText(
+    "核心需求和基础资料明确后，提供可点击、可体验的交互原型。",
+    { exact: true },
+  )).toBeVisible();
+  await expect(copy.getByText(/约4周/)).toHaveCount(0);
   await expect(copy.getByRole("link", { name: "直接电话沟通" })).toHaveAttribute("href", "tel:13182730823");
   await expect(copy.getByRole("link", { name: "预约通话" })).toHaveAttribute("href", "/contact#booking");
 
@@ -110,8 +114,11 @@ test("experience page presents the complete anonymous project experience system"
   await page.goto("/experience");
   const main = page.locator("main");
   await expect(page.getByRole("heading", { level: 1, name: "来自真实企业项目的一线经验" })).toBeVisible();
-  await expect(main.getByText("核心团队累计参与8个真实企业项目", { exact: true })).toBeVisible();
-  await expect(main.getByText(/覆盖医药、新能源、金属、化工、大宗物料、摩托车制造、物流和航空快递/)).toBeVisible();
+  await expect(main.getByText("核心团队累计参与20+个企业级项目", { exact: true })).toBeVisible();
+  await expect(main.getByText(
+    "官网精选展示其中8个具有代表性的真实项目经验，覆盖医药、新能源、金属、化工、大宗物料、制造、物流和航空快递等行业场景。",
+    { exact: true },
+  )).toBeVisible();
   await expect(main.getByText(/不局限于单一TMS产品/)).toBeVisible();
 
   const anchors = [
@@ -125,8 +132,19 @@ test("experience page presents the complete anonymous project experience system"
     "air-express-mobile",
   ];
   await expect(main.locator(".experience-case-nav a")).toHaveCount(8);
-  for (const anchor of anchors) {
+  const navigationLabels = [
+    "某大型医药集团 园区物流与内部运输调度",
+    "某大型新能源企业 全球供应链运输与费用协同",
+    "某金属制造集团 称重异常与智能出入场",
+    "某化工及危险品企业 订单、运输与费用数字化",
+    "某大宗物料企业 运输、称重与车辆轨迹监管",
+    "某摩托车制造企业 取货计划与自动调度",
+    "某物流企业 自动配载与运输调度",
+    "某航空快递企业 移动运输作业系统",
+  ];
+  for (const [index, anchor] of anchors.entries()) {
     await expect(main.locator(`.experience-case-nav a[href="#${anchor}"]`)).toHaveCount(1);
+    await expect(main.getByRole("link", { name: navigationLabels[index] })).toBeVisible();
     await expect(main.locator(`#${anchor}`)).toHaveCount(1);
   }
   expect(await main.locator("#medical-campus-logistics").evaluate(
@@ -141,14 +159,62 @@ test("experience page presents the complete anonymous project experience system"
     "订单、运输与费用数字化管理平台",
     "大宗物料运输、称重与车辆轨迹监管平台",
     "制造业取货计划与自动调度",
-    "物流企业自动配载与调度",
-    "航空快递移动作业",
+    "物流企业自动配载与运输调度",
+    "航空快递移动运输作业",
   ]) {
     await expect(main.getByRole("heading", { name: heading })).toBeVisible();
   }
-  await expect(main.locator(".experience-capability-matrix article")).toHaveCount(11);
+  for (const anchor of anchors.slice(0, 3)) {
+    const project = main.locator(`#${anchor}`);
+    for (const section of ["项目背景", "核心问题", "核心团队职责", "建设内容", "项目结果"]) {
+      await expect(project.getByRole("heading", { name: section })).toBeVisible();
+    }
+    await expect(project.getByRole("heading", { name: "项目范围与已确认事实" })).toBeVisible();
+  }
+  await expect(main.locator("#medical-campus-logistics").getByText(
+    "项目负责人（技术方案与交付）",
+    { exact: true },
+  )).toBeVisible();
+  await expect(main.locator("#weighing-yard-management").getByText(
+    "项目负责人（技术方案与交付）",
+    { exact: true },
+  )).toBeVisible();
+  await expect(main.getByText(
+    "核心团队成员分别承担业务方案、项目推进、技术方案和系统交付职责",
+    { exact: true },
+  )).toBeVisible();
+  for (const anchor of anchors.slice(3, 7)) {
+    const project = main.locator(`#${anchor}`);
+    for (const label of ["原来的问题", "核心团队参与", "建设内容", "最终变化"]) {
+      await expect(project.getByText(label, { exact: true })).toBeVisible();
+    }
+  }
+  const airExpress = main.locator("#air-express-mobile");
+  await expect(airExpress.getByText("核心开发", { exact: true })).toBeVisible();
+  await expect(airExpress.getByText(
+    "核心团队成员曾参与航空快递运输管理移动端开发，支持现场及移动业务操作。",
+    { exact: true },
+  )).toBeVisible();
+  await expect(airExpress.getByText(/扫码|签收|轨迹|节点反馈|司机端|项目结果/)).toHaveCount(0);
+  await expect(main.locator(".experience-capability-matrix article")).toHaveCount(12);
+  for (const capability of [
+    "订单与发货需求",
+    "库存与仓储",
+    "园区物流",
+    "运输执行",
+    "内部车辆与叉车",
+    "自动配载与调度",
+    "费用与账单",
+    "异常预警",
+    "经营报表",
+    "移动作业",
+    "ERP、OMS、WMS、API、EDI及外部系统连接",
+    "现场设备与道闸联动",
+  ]) {
+    await expect(main.getByRole("heading", { name: capability, exact: true })).toBeVisible();
+  }
   await expect(main.getByText(/不代表相关企业与数程信息科技（常州）有限公司存在现有客户、合作或品牌授权关系/)).toBeVisible();
-  await expect(main.getByText(/天合光能/)).toHaveCount(0);
+  await expect(main.getByText(/天合光能|威高集团|华峰铝业|克莱恩化工|爱城置业|大长江集团|瑞源物流|民航快递/)).toHaveCount(0);
   await expect(main.locator("img, .case-media")).toHaveCount(0);
 });
 
@@ -159,6 +225,65 @@ test("booking safely falls back to a direct call when the service is not configu
   await expect(page.locator("#booking").getByRole("link", { name: "立即拨打" })).toHaveAttribute("href", "tel:13182730823");
   await expect(page.getByLabel("预约日期")).toHaveCount(0);
   await expect(page.getByText(/503|环境变量|Supabase|技术错误/)).toHaveCount(0);
+});
+
+test("project experience and delivery timing claims stay consistent across public pages", async ({ page }) => {
+  await page.goto("/");
+  const proof = page.locator(".proof");
+  await expect(proof.getByText("来自企业级项目的一线经验", { exact: true })).toBeVisible();
+  await expect(proof.getByText(
+    "核心团队项目经验覆盖订单、仓储、园区物流、运输执行、自动调度、费用管理、异常预警和多系统协同。",
+    { exact: true },
+  )).toBeVisible();
+  for (const direction of [
+    "全球供应链与多区域协同",
+    "园区物流与内部作业",
+    "自动调度与异常管理",
+    "多系统及软硬件连接",
+  ]) {
+    await expect(proof.getByText(direction, { exact: true })).toBeVisible();
+  }
+
+  const deliverySection = page.getByRole("heading", {
+    name: "先判断，后投入；先看见，再开发",
+  }).locator("..").locator("..");
+  for (const statement of [
+    "核心需求和基础资料明确后，10天内提供可交互原型。",
+    "原型可以点击和体验主要页面及业务流程，用于提前确认系统方向、使用方式和业务逻辑。",
+    "原型和项目范围确认后，再进入正式开发。",
+  ]) {
+    await expect(deliverySection.getByText(statement, { exact: true })).toBeVisible();
+  }
+  await expect(deliverySection.getByText(/通常约4周形成首个可用版本/)).toBeVisible();
+
+  await expect(page.getByText(
+    "核心需求和基础资料明确后，通常在10天内提供可交互原型。客户可以提前体验主要页面和业务流程，确认方向后再决定是否进入正式开发。",
+    { exact: true },
+  )).toBeAttached();
+  await expect(page.getByText(
+    "交互原型和项目范围确认后，根据复杂度分阶段开发。简单项目在核心需求明确、资料齐全的情况下，通常约4周形成首个可用版本；复杂项目会按照模块分阶段交付。",
+    { exact: true },
+  )).toBeAttached();
+
+  await page.goto("/solutions");
+  for (const statement of [
+    "核心需求和基础资料明确后，10天内提供可交互原型。",
+    "原型和项目范围确认后，再进入正式开发。",
+  ]) {
+    await expect(page.getByText(statement, { exact: true })).toBeVisible();
+  }
+
+  await page.goto("/about");
+  await expect(page.getByText("核心团队累计参与20+个企业级项目", { exact: true })).toBeVisible();
+  await expect(page.getByText(
+    "官网精选展示其中8个具有代表性的真实项目经验",
+    { exact: true },
+  )).toBeVisible();
+
+  for (const path of ["/", "/experience", "/about", "/solutions"]) {
+    await page.goto(path);
+    await expect(page.getByText("核心团队累计参与8个真实企业项目", { exact: true })).toHaveCount(0);
+  }
 });
 
 test("homepage hero keeps its visual hierarchy across launch widths", async ({ page }) => {
@@ -226,6 +351,28 @@ test("homepage hero keeps its visual hierarchy across launch widths", async ({ p
   }
 });
 
+test("experience anchors remain visible below the fixed header", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "single cross-viewport anchor audit");
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/experience");
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = "auto";
+    });
+    const link = page.locator('a[href="#global-supply-chain"]').first();
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#global-supply-chain$/);
+    const position = await page.evaluate(() => ({
+      headerBottom: document.querySelector(".site-header")!.getBoundingClientRect().bottom,
+      targetTop: document.querySelector("#global-supply-chain")!.getBoundingClientRect().top,
+    }));
+    expect(position.targetTop, `${width}px anchored heading visibility`).toBeGreaterThanOrEqual(
+      position.headerBottom,
+    );
+  }
+});
+
 test("mobile navigation opens and exposes every primary destination", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("mobile"), "mobile-only navigation check");
   await page.goto("/");
@@ -240,9 +387,9 @@ test("mobile navigation opens and exposes every primary destination", async ({ p
   await expect(page.locator(".mobile-cta")).toBeVisible();
 });
 
-test("all pages fit the four launch viewports with the correct navigation mode", async ({ page }, testInfo) => {
+test("all pages fit the seven launch viewports with the correct navigation mode", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "single cross-viewport audit");
-  for (const width of [375, 768, 1366, 1920]) {
+  for (const width of [1920, 1440, 1366, 1024, 768, 390, 375]) {
     await page.setViewportSize({ width, height: 900 });
     for (const item of pages) {
       await page.goto(item.path);
@@ -272,19 +419,21 @@ test("published phone numbers and registered address are exact", async ({ page }
   await expect(page.getByText("江苏省常州市新北区三井街道东经120路198号北航天街4幢3111室", { exact: true }).first()).toBeVisible();
 });
 
-test("public project experience stays anonymous and shows the three homepage directions", async ({ page }) => {
+test("public project experience stays anonymous and shows the homepage capability directions", async ({ page }) => {
   for (const path of ["/", "/experience"]) {
     await page.goto(path);
     await expect(page.getByText(/天合光能/)).toHaveCount(0);
     await expect(page.locator("img, .case-media")).toHaveCount(0);
   }
   await page.goto("/");
+  const proof = page.locator(".proof");
   for (const direction of [
-    "全球供应链与多系统协同",
-    "园区物流与内部作业调度",
-    "异常管理与软硬件联动",
+    "全球供应链与多区域协同",
+    "园区物流与内部作业",
+    "自动调度与异常管理",
+    "多系统及软硬件连接",
   ]) {
-    await expect(page.getByText(direction, { exact: true })).toBeVisible();
+    await expect(proof.getByText(direction, { exact: true })).toBeVisible();
   }
 });
 

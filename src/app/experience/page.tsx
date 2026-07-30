@@ -6,7 +6,8 @@ import {
   experienceDisclaimer,
   experiencePageIntro,
   experiencePositioning,
-  projectCases,
+  projectExperienceSummary,
+  selectedProjectCases,
   type CaseMedia,
   type ProjectCase,
 } from "@/content/featured-case";
@@ -53,7 +54,7 @@ function ExperienceCaseNav({ projects }: { projects: ProjectCase[] }) {
     <nav className="experience-case-nav" aria-label="全部项目快速导航">
       {projects.map((project) => (
         <a href={`#${project.id}`} key={project.id}>
-          <span>{project.number} {project.industry}</span>
+          <span>{project.clientLabel}</span>
           <strong>{project.shortTitle}</strong>
         </a>
       ))}
@@ -61,7 +62,14 @@ function ExperienceCaseNav({ projects }: { projects: ProjectCase[] }) {
   );
 }
 
-function MedicalFeaturedCase({ project }: { project: ProjectCase }) {
+function DetailedFeaturedCase({ project }: { project: ProjectCase }) {
+  const metadata = [
+    ["行业", project.industry],
+    ["时间", project.period],
+    ["角色", project.role],
+    ["状态", project.status],
+  ].filter((item): item is [string, string] => Boolean(item[1]));
+
   return (
     <article
       className="featured-project featured-experience-case"
@@ -76,10 +84,9 @@ function MedicalFeaturedCase({ project }: { project: ProjectCase }) {
       </header>
 
       <dl className="case-meta-list">
-        <div><dt>行业</dt><dd>{project.industry}</dd></div>
-        <div><dt>时间</dt><dd>{project.period}</dd></div>
-        <div><dt>角色</dt><dd>{project.role}</dd></div>
-        <div><dt>状态</dt><dd>{project.status}</dd></div>
+        {metadata.map(([label, value]) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
       </dl>
 
       <div className="case-context-grid">
@@ -95,6 +102,13 @@ function MedicalFeaturedCase({ project }: { project: ProjectCase }) {
         </section>
       </div>
 
+      {project.responsibility && (
+        <section className="case-responsibility">
+          <h3>核心团队职责</h3>
+          <p>{project.responsibility}</p>
+        </section>
+      )}
+
       <section className="case-build">
         <h3>建设内容</h3>
         <div className="case-solution-grid">
@@ -109,7 +123,7 @@ function MedicalFeaturedCase({ project }: { project: ProjectCase }) {
       </section>
 
       <section className="case-scale">
-        <h3>项目规模</h3>
+        <h3>项目范围与已确认事实</h3>
         <ul>
           {project.detailMetrics?.map((metric) => <li key={metric}>{metric}</li>)}
         </ul>
@@ -125,52 +139,41 @@ function MedicalFeaturedCase({ project }: { project: ProjectCase }) {
   );
 }
 
-function FeaturedDirectionCase({ project }: { project: ProjectCase }) {
-  return (
-    <article
-      className="featured-direction-case featured-experience-case"
-      id={project.id}
-    >
-      <header className="experience-case-header">
-        <div>
-          <span className="case-client">{project.clientLabel}</span>
-          <h2>{project.detailTitle ?? project.title}</h2>
-        </div>
-        <span>{project.number} / 重点案例</span>
-      </header>
-      <p>{project.summary}</p>
-      <CapabilityTags items={project.capabilities} />
-      {project.result?.map((paragraph) => (
-        <p className="case-card-result" key={paragraph}>{paragraph}</p>
-      ))}
-      <CaseMediaGallery media={project.media} />
-    </article>
-  );
-}
-
 function ProjectCard({ project }: { project: ProjectCase }) {
+  const evidence = [
+    ["原来的问题", project.problemSummary],
+    ["核心团队参与", project.participation],
+    ["建设内容", project.buildSummary],
+    ["最终变化", project.changeSummary],
+    ["已确认内容", project.confirmedScope],
+  ].filter((item): item is [string, string] => Boolean(item[1]));
+
   return (
     <article className="project-case-card" id={project.id}>
       <span className="case-client">{project.clientLabel}</span>
       <span className="case-card-number">{project.number} / {project.industry}</span>
       <h3>{project.detailTitle ?? project.title}</h3>
-      <p>{project.summary}</p>
+      {evidence.length ? (
+        <dl className="case-evidence-list">
+          {evidence.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : <p>{project.summary}</p>}
       <CapabilityTags items={project.capabilities} />
-      {project.result?.map((paragraph) => (
-        <p className="case-card-result" key={paragraph}>{paragraph}</p>
-      ))}
       <CaseMediaGallery media={project.media} />
     </article>
   );
 }
 
 export default function ExperiencePage() {
-  const publishedCases = projectCases.filter((project) => project.published);
+  const publishedCases = selectedProjectCases;
   const featuredCases = publishedCases.filter((project) => project.level === "featured");
   const industryCases = publishedCases.filter((project) => project.level === "industry");
   const otherCases = publishedCases.filter((project) => project.level === "other");
-  const [medicalCase, ...otherFeaturedCases] = featuredCases;
-
   return (
     <div className="experience-system">
       <PageHero
@@ -181,8 +184,8 @@ export default function ExperiencePage() {
 
       <section className="experience-positioning">
         <div className="shell">
-          <strong>{experiencePositioning.total}</strong>
-          <p>{experiencePositioning.industries}</p>
+          <strong>{projectExperienceSummary.headline}</strong>
+          <p>{projectExperienceSummary.selectedCasesDescription}</p>
           <p className="experience-coverage">{experiencePositioning.coverage}</p>
         </div>
       </section>
@@ -190,8 +193,8 @@ export default function ExperiencePage() {
       <section className="experience-nav-section">
         <div className="shell">
           <div className="experience-nav-heading">
-            <span>全部项目</span>
-            <p>按行业和业务场景快速查看8个项目经验</p>
+            <span>{projectExperienceSummary.selectedCaseCount}个精选项目</span>
+            <p>按行业和业务场景快速查看{projectExperienceSummary.selectedCaseCount}个项目经验</p>
           </div>
           <ExperienceCaseNav projects={publishedCases} />
         </div>
@@ -205,9 +208,8 @@ export default function ExperiencePage() {
             intro="重点展示已确认的项目范围、建设内容与事实性结果。"
           />
           <div className="featured-experience-list">
-            {medicalCase && <MedicalFeaturedCase project={medicalCase} />}
-            {otherFeaturedCases.map((project) => (
-              <FeaturedDirectionCase project={project} key={project.id} />
+            {featuredCases.map((project) => (
+              <DetailedFeaturedCase project={project} key={project.id} />
             ))}
           </div>
         </div>
