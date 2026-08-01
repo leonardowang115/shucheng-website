@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ContactCta } from "@/components/contact-cta";
 import { PageHero, SectionTitle } from "@/components/section";
+import { ResponsiveDisclosure } from "@/components/responsive-disclosure";
 import {
   experienceCapabilities,
   experienceDisclaimer,
@@ -62,7 +63,7 @@ function ExperienceCaseNav({ projects }: { projects: ProjectCase[] }) {
   );
 }
 
-function DetailedFeaturedCase({ project }: { project: ProjectCase }) {
+function DetailedFeaturedCase({ project, mobileOpen = false }: { project: ProjectCase; mobileOpen?: boolean }) {
   const titleId = `${project.id}-title`;
   const metadata = [
     ["行业", project.industry],
@@ -102,73 +103,75 @@ function DetailedFeaturedCase({ project }: { project: ProjectCase }) {
         </dl>
       </header>
 
-      <div className="featured-case-body">
-        <div className="case-context-grid">
-          <section>
-            <h3>项目背景</h3>
-            {project.background?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      <ResponsiveDisclosure className="featured-case-disclosure" mobileOpen={mobileOpen}>
+        <div className="featured-case-body">
+          <div className="case-context-grid">
+            <section>
+              <h3>项目背景</h3>
+              {project.background?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </section>
+            <section>
+              <h3>核心问题</h3>
+              <ul className="case-problem-list">
+                {project.problems?.map((problem) => <li key={problem}>{problem}</li>)}
+              </ul>
+            </section>
+          </div>
+
+          {responsibilityParagraphs.length ? (
+            <section className="case-responsibility">
+              <h3>核心团队职责</h3>
+              {responsibilityParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </section>
+          ) : null}
+
+          {project.evolution && (
+            <section className="case-evolution">
+              <div>
+                <h3>{project.evolution.title}</h3>
+                <p>{project.evolution.description}</p>
+              </div>
+              <ol>
+                {project.evolution.stages.map((stage, index) => (
+                  <li key={stage}>
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <strong>{stage}</strong>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          <section className="case-build">
+            <h3>建设内容</h3>
+            <div className="case-solution-grid">
+              {project.solutions?.map((solution, index) => (
+                <article key={solution.title}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <h4>{solution.title}</h4>
+                  <p>{solution.description}</p>
+                </article>
+              ))}
+            </div>
           </section>
-          <section>
-            <h3>核心问题</h3>
-            <ul className="case-problem-list">
-              {project.problems?.map((problem) => <li key={problem}>{problem}</li>)}
-            </ul>
-          </section>
+
+          <CaseMediaGallery media={project.media} />
         </div>
 
-        {responsibilityParagraphs.length ? (
-          <section className="case-responsibility">
-            <h3>核心团队职责</h3>
-            {responsibilityParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        <footer className="featured-case-footer">
+          <section className={`case-scale${project.evolution ? " case-scale-expanded" : ""}`}>
+            <h3>项目范围与已确认事实</h3>
+            <ul>
+              {project.detailMetrics?.map((metric) => <li key={metric}>{metric}</li>)}
+            </ul>
           </section>
-        ) : null}
 
-        {project.evolution && (
-          <section className="case-evolution">
-            <div>
-              <h3>{project.evolution.title}</h3>
-              <p>{project.evolution.description}</p>
-            </div>
-            <ol>
-              {project.evolution.stages.map((stage, index) => (
-                <li key={stage}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <strong>{stage}</strong>
-                </li>
-              ))}
-            </ol>
+          <section className="case-outcome">
+            <h3>项目结果</h3>
+            {project.result?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </section>
-        )}
-
-        <section className="case-build">
-          <h3>建设内容</h3>
-          <div className="case-solution-grid">
-            {project.solutions?.map((solution, index) => (
-              <article key={solution.title}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <h4>{solution.title}</h4>
-                <p>{solution.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <CaseMediaGallery media={project.media} />
-      </div>
-
-      <footer className="featured-case-footer">
-        <section className={`case-scale${project.evolution ? " case-scale-expanded" : ""}`}>
-          <h3>项目范围与已确认事实</h3>
-          <ul>
-            {project.detailMetrics?.map((metric) => <li key={metric}>{metric}</li>)}
-          </ul>
-        </section>
-
-        <section className="case-outcome">
-          <h3>项目结果</h3>
-          {project.result?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        </section>
-      </footer>
+        </footer>
+      </ResponsiveDisclosure>
     </article>
   );
 }
@@ -190,20 +193,22 @@ function ProjectCard({ project }: { project: ProjectCase }) {
         <span className="case-card-number">{project.number} / {project.industry}</span>
         <h3 id={titleId}>{project.detailTitle ?? project.title}</h3>
       </header>
-      <div className="supporting-case-body">
-        {evidence.length ? (
-          <dl className="case-evidence-list">
-            {evidence.map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : <p>{project.summary}</p>}
-        <CapabilityTags items={project.capabilities} />
-        <CaseMediaGallery media={project.media} />
-      </div>
+      <ResponsiveDisclosure className="supporting-case-disclosure">
+        <div className="supporting-case-body">
+          {evidence.length ? (
+            <dl className="case-evidence-list">
+              {evidence.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : <p>{project.summary}</p>}
+          <CapabilityTags items={project.capabilities} />
+          <CaseMediaGallery media={project.media} />
+        </div>
+      </ResponsiveDisclosure>
     </article>
   );
 }
@@ -247,8 +252,8 @@ export default function ExperiencePage() {
             intro="重点展示已确认的项目范围、建设内容与事实性结果。"
           />
           <div className="featured-experience-list">
-            {featuredCases.map((project) => (
-              <DetailedFeaturedCase project={project} key={project.id} />
+            {featuredCases.map((project, index) => (
+              <DetailedFeaturedCase project={project} mobileOpen={index === 0} key={project.id} />
             ))}
           </div>
         </div>

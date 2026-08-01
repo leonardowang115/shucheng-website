@@ -1,12 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { company, navigation } from "@/content/site";
 import { AnalyticsLink } from "./analytics-link";
+import { Phone } from "./icons";
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  function closeMenu({ restoreFocus = false } = {}) {
+    setOpen(false);
+    if (restoreFocus) requestAnimationFrame(() => menuButtonRef.current?.focus());
+  }
+
   return <header className="site-header">
     <div className="shell nav-row">
       <Link href="/" className="logo" aria-label="数程首页"><span>数</span>程</Link>
@@ -17,11 +46,50 @@ export function Header() {
         <AnalyticsLink href={`tel:${company.phone}`} event="phone_click" className="phone-link">业务沟通<br/><strong>{company.phoneDisplay}</strong></AnalyticsLink>
         <AnalyticsLink href="/contact#booking" event="booking_open" className="button button-small">预约通话</AnalyticsLink>
       </div>
-      <button className="menu-button" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)}><span className="sr-only">打开菜单</span><i/><i/><i/></button>
+      <div className="mobile-header-actions">
+        <AnalyticsLink
+          href={`tel:${company.phone}`}
+          event="phone_click"
+          className="mobile-phone-button"
+          aria-label="直接拨打业务电话"
+        ><Phone/></AnalyticsLink>
+        <button
+          ref={menuButtonRef}
+          className="menu-button"
+          aria-expanded={open}
+          aria-controls="mobile-navigation-dialog"
+          aria-label={open ? "关闭菜单" : "打开菜单"}
+          onClick={() => open ? closeMenu({ restoreFocus: true }) : setOpen(true)}
+        ><i/><i/><i/></button>
+      </div>
     </div>
-    {open && <nav id="mobile-nav" className="mobile-nav" aria-label="移动端导航">
-      {navigation.map((item) => <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>{item.label}</Link>)}
-      <Link href="/contact" onClick={() => setOpen(false)}>联系与预约</Link>
-    </nav>}
+    {open && <div className="mobile-nav-layer">
+      <button
+        className="mobile-nav-backdrop"
+        aria-label="点击遮罩关闭菜单"
+        tabIndex={-1}
+        onClick={() => closeMenu({ restoreFocus: true })}
+      />
+      <div
+        id="mobile-navigation-dialog"
+        className="mobile-nav-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="网站导航"
+      >
+        <div className="mobile-nav-heading">
+          <strong>浏览数程官网</strong>
+          <button ref={closeButtonRef} aria-label="关闭菜单" onClick={() => closeMenu({ restoreFocus: true })}>×</button>
+        </div>
+        <nav id="mobile-nav" className="mobile-nav" aria-label="移动端导航">
+          {navigation.map((item) => <Link key={item.href} href={item.href} onClick={() => closeMenu()}>{item.label}</Link>)}
+          <Link href="/contact" onClick={() => closeMenu()}>联系与预约</Link>
+        </nav>
+        <Link className="mobile-privacy-link" href="/privacy" onClick={() => closeMenu()}>隐私政策</Link>
+        <AnalyticsLink className="mobile-nav-call" href={`tel:${company.phone}`} event="phone_click">
+          <Phone/><span>直接电话沟通<strong>{company.phoneDisplay}</strong></span>
+        </AnalyticsLink>
+      </div>
+    </div>}
   </header>;
 }

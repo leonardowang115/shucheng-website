@@ -166,6 +166,8 @@ test("experience page presents the complete anonymous project experience system"
   }
   for (const anchor of anchors.slice(0, 3)) {
     const project = main.locator(`#${anchor}`);
+    const disclosure = project.locator(".featured-case-disclosure");
+    if (await disclosure.getAttribute("open") === null) await disclosure.locator("summary").click();
     for (const section of ["项目背景", "核心问题", "核心团队职责", "建设内容", "项目结果"]) {
       await expect(project.getByRole("heading", { name: section })).toBeVisible();
     }
@@ -185,11 +187,15 @@ test("experience page presents the complete anonymous project experience system"
   )).toBeVisible();
   for (const anchor of anchors.slice(3, 7)) {
     const project = main.locator(`#${anchor}`);
+    const disclosure = project.locator(".supporting-case-disclosure");
+    if (await disclosure.getAttribute("open") === null) await disclosure.locator("summary").click();
     for (const label of ["原来的问题", "核心团队参与", "建设内容", "最终变化"]) {
       await expect(project.getByText(label, { exact: true })).toBeVisible();
     }
   }
   const airExpress = main.locator("#air-express-mobile");
+  const airExpressDisclosure = airExpress.locator(".supporting-case-disclosure");
+  if (await airExpressDisclosure.getAttribute("open") === null) await airExpressDisclosure.locator("summary").click();
   await expect(airExpress.getByText("核心开发", { exact: true })).toBeVisible();
   await expect(airExpress.getByText(
     "核心团队成员曾参与航空快递运输管理移动端开发，支持现场及移动业务操作。",
@@ -229,8 +235,8 @@ test("experience cases render as visually distinct chapters", async ({ page }, t
     await expect(featuredCases).toHaveCount(3);
     for (const project of await featuredCases.all()) {
       await expect(project.locator(":scope > .featured-case-header")).toHaveCount(1);
-      await expect(project.locator(":scope > .featured-case-body")).toHaveCount(1);
-      await expect(project.locator(":scope > .featured-case-footer")).toHaveCount(1);
+      await expect(project.locator(".featured-case-body")).toHaveCount(1);
+      await expect(project.locator(".featured-case-footer")).toHaveCount(1);
       await expect(project).toHaveAttribute("aria-labelledby", /-title$/);
     }
 
@@ -257,7 +263,7 @@ test("experience cases render as visually distinct chapters", async ({ page }, t
     await expect(supportingCases).toHaveCount(5);
     for (const project of await supportingCases.all()) {
       await expect(project.locator(":scope > .supporting-case-header")).toHaveCount(1);
-      await expect(project.locator(":scope > .supporting-case-body")).toHaveCount(1);
+      await expect(project.locator(".supporting-case-body")).toHaveCount(1);
     }
 
     const supportingGrid = await page.locator(".other-project-grid").evaluate((grid) => ({
@@ -287,6 +293,8 @@ test("experience cases render as visually distinct chapters", async ({ page }, t
 test("global supply chain case presents its confirmed six-phase evolution", async ({ page }) => {
   await page.goto("/experience");
   const project = page.locator("#global-supply-chain");
+  const disclosure = project.locator(".featured-case-disclosure");
+  if (await disclosure.getAttribute("open") === null) await disclosure.locator("summary").click();
 
   for (const metadata of [
     ["时间", "2021—2026"],
@@ -491,31 +499,225 @@ test("experience anchors remain visible below the fixed header", async ({ page }
   }
 });
 
-test("mobile navigation opens and exposes every primary destination", async ({ page }, testInfo) => {
+test("mobile navigation keeps calling and every destination within thumb reach", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("mobile"), "mobile-only navigation check");
   await page.goto("/");
-  const menu = page.getByRole("button", { name: "打开菜单" });
+
+  const phone = page.getByRole("link", { name: "直接拨打业务电话" });
+  await expect(phone).toBeVisible();
+  await expect(phone).toHaveAttribute("href", "tel:13182730823");
+  expect(await phone.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+
+  const menu = page.locator(".menu-button");
   await expect(menu).toBeVisible();
+  await expect(menu).toHaveAccessibleName("打开菜单");
   await menu.click();
-  const mobileNav = page.locator("#mobile-nav");
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(menu).toHaveAccessibleName("关闭菜单");
+  const mobileNav = page.getByRole("dialog", { name: "网站导航" });
   await expect(mobileNav).toBeVisible();
+  await expect(mobileNav.getByRole("button", { name: "关闭菜单", exact: true })).toBeFocused();
   for (const label of ["首页", "解决方案", "项目经验", "关于数程", "联系与预约"]) {
-    await expect(mobileNav.getByRole("link", { name: label })).toBeVisible();
+    const link = mobileNav.getByRole("link", { name: label, exact: true });
+    await expect(link).toBeVisible();
+    expect(await link.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
   }
+  await expect(mobileNav.getByRole("link", { name: "隐私政策", exact: true })).toBeVisible();
+  expect(await page.locator("body").evaluate((body) => getComputedStyle(body).overflow)).toBe("hidden");
+
+  await page.keyboard.press("Escape");
+  await expect(mobileNav).toBeHidden();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(menu).toBeFocused();
+  expect(await page.locator("body").evaluate((body) => getComputedStyle(body).overflow)).not.toBe("hidden");
+
+  await menu.click();
+  await mobileNav.getByRole("button", { name: "关闭菜单", exact: true }).click();
+  await expect(mobileNav).toBeHidden();
+
+  await menu.click();
+  await page.mouse.click(8, 120);
+  await expect(mobileNav).toBeHidden();
+
+  await menu.click();
+  await mobileNav.getByRole("link", { name: "解决方案", exact: true }).click();
+  await expect(page).toHaveURL(/\/solutions$/);
+  await expect(mobileNav).toBeHidden();
   await expect(page.locator(".mobile-cta")).toBeVisible();
 });
 
-test("all pages fit the seven launch viewports with the correct navigation mode", async ({ page }, testInfo) => {
+test("mobile conversion bar stays safe, balanced, and clear across public pages", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "single cross-viewport mobile conversion audit");
+  test.setTimeout(90_000);
+
+  for (const width of [320, 360, 375, 390, 414, 430, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of [...pages.map((item) => item.path), "/this-page-does-not-exist"]) {
+      await page.goto(path);
+      const bar = page.locator(".mobile-cta");
+      await expect(bar).toBeVisible();
+      const phone = bar.getByRole("link", { name: "直接电话", exact: true });
+      const booking = bar.getByRole("link", { name: "预约沟通", exact: true });
+      await expect(phone).toHaveAttribute("href", "tel:13182730823");
+      await expect(booking).toHaveAttribute("href", "/contact#booking");
+
+      const layout = await bar.evaluate((element) => {
+        const links = [...element.querySelectorAll("a")];
+        const style = getComputedStyle(element);
+        const first = links[0].getBoundingClientRect();
+        const second = links[1].getBoundingClientRect();
+        return {
+          position: style.position,
+          bottom: Number.parseFloat(style.bottom),
+          firstHeight: first.height,
+          secondHeight: second.height,
+          widthDifference: Math.abs(first.width - second.width),
+        };
+      });
+      expect(layout.position).toBe("fixed");
+      expect(layout.bottom).toBe(0);
+      expect(layout.firstHeight).toBeGreaterThanOrEqual(52);
+      expect(layout.secondHeight).toBeGreaterThanOrEqual(52);
+      expect(layout.widthDifference).toBeLessThanOrEqual(1);
+
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+      const overlap = await page.evaluate(() => {
+        const content = document.querySelector(".footer-bottom")!.getBoundingClientRect();
+        const barBounds = document.querySelector(".mobile-cta")!.getBoundingClientRect();
+        return Math.max(0, content.bottom - barBounds.top);
+      });
+      expect(overlap, `${path} at ${width}px footer overlap`).toBe(0);
+    }
+  }
+
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto("/");
+  await expect(page.locator(".mobile-cta")).toBeHidden();
+});
+
+test("phone layouts favor readable single-column decisions over compressed desktop grids", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "single phone-layout audit");
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await page.goto("/");
+  for (const selector of [".problem-grid", ".solution-grid", ".difference-list", ".demo-grid"]) {
+    const columns = await page.locator(selector).evaluate(
+      (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length,
+    );
+    expect(columns, selector).toBe(1);
+  }
+  for (const selector of [".problem-card p", ".solution-card p", ".hero-description p"]) {
+    const size = await page.locator(selector).first().evaluate(
+      (element) => Number.parseFloat(getComputedStyle(element).fontSize),
+    );
+    expect(size, selector).toBeGreaterThanOrEqual(14);
+  }
+
+  await page.goto("/solutions");
+  for (const link of await page.locator(".anchor-nav a").all()) {
+    expect(await link.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
+  }
+  expect(await page.locator(".detail-grid").first().evaluate(
+    (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length,
+  )).toBe(1);
+
+  await page.goto("/about");
+  expect(await page.locator(".principle-grid").evaluate(
+    (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length,
+  )).toBe(1);
+
+  await page.goto("/contact");
+  for (const option of await page.locator(".duration-options button").all()) {
+    expect(await option.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(52);
+  }
+
+  await page.goto("/this-page-does-not-exist");
+  for (const action of await page.locator(".not-found .button").all()) {
+    expect(await action.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
+  }
+});
+
+test("long project evidence is progressive on phones and complete on larger screens", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "single responsive disclosure audit");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/experience");
+  const featured = page.locator(".featured-case-disclosure");
+  await expect(featured).toHaveCount(3);
+  await expect(featured.nth(0)).toHaveAttribute("open", "");
+  await expect(featured.nth(1)).not.toHaveAttribute("open", "");
+  await expect(featured.nth(2)).not.toHaveAttribute("open", "");
+  await expect(featured.nth(1).locator(".featured-case-body")).toBeHidden();
+  await featured.nth(1).locator("summary").click();
+  await expect(featured.nth(1).locator(".featured-case-body")).toBeVisible();
+  await expect(featured.nth(1).getByRole("heading", { name: "项目结果" })).toBeVisible();
+
+  const supporting = page.locator(".supporting-case-disclosure");
+  await expect(supporting).toHaveCount(5);
+  await expect(supporting.first()).not.toHaveAttribute("open", "");
+  await expect(supporting.first().locator(".supporting-case-body")).toBeHidden();
+  await supporting.first().locator("summary").click();
+  await expect(supporting.first().locator(".supporting-case-body")).toBeVisible();
+
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto("/experience");
+  for (const disclosure of await page.locator(".featured-case-disclosure, .supporting-case-disclosure").all()) {
+    await expect(disclosure).toHaveAttribute("open", "");
+    await expect(disclosure.locator("summary")).toBeHidden();
+  }
+});
+
+test("booking fields remain usable at 320px and release space while the keyboard is active", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "single compact-form audit");
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.route("**/api/availability**", (route) => {
+    const hasDate = new URL(route.request().url()).searchParams.has("date");
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(hasDate ? {
+        slots: [{ start: "2026-08-03T09:00:00+08:00", time: "09:00", available: true }],
+      } : { available: true, slots: [] }),
+    });
+  });
+
+  await page.goto("/contact");
+  await page.getByRole("button", { name: /15 分钟/ }).click();
+  await page.getByLabel("预约日期").selectOption({ index: 1 });
+  await page.getByRole("button", { name: "09:00", exact: true }).click();
+  await page.getByRole("button", { name: "下一步" }).click();
+
+  const name = page.getByLabel(/称呼/);
+  await name.focus();
+  expect(await name.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);
+  await expect(page.locator(".mobile-cta")).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  await name.evaluate((element) => element.blur());
+  await expect(page.locator(".mobile-cta")).toBeVisible();
+});
+
+test("all pages fit the eleven launch viewports with readable text and the correct navigation mode", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "single cross-viewport audit");
-  for (const width of [1920, 1440, 1366, 1024, 768, 390, 375]) {
+  test.setTimeout(90_000);
+  for (const width of [1920, 1440, 1366, 1024, 768, 430, 414, 390, 375, 360, 320]) {
     await page.setViewportSize({ width, height: 900 });
     for (const item of pages) {
       await page.goto(item.path);
-      const dimensions = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth,
-      }));
+      const dimensions = await page.evaluate(() => {
+        const clippedText = [...document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main .button")]
+          .filter((element) => element.getBoundingClientRect().width > 0)
+          .filter((element) => element.scrollWidth > element.clientWidth + 1)
+          .map((element) => element.textContent?.trim().slice(0, 30));
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+          clippedText,
+        };
+      });
       expect(dimensions.scrollWidth, `${item.path} at ${width}px`).toBeLessThanOrEqual(dimensions.clientWidth);
+      expect(dimensions.clippedText, `${item.path} clipped text at ${width}px`).toEqual([]);
     }
     await page.goto("/");
     await expect(page.locator(".featured-project-link")).toHaveCount(3);

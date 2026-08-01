@@ -8,7 +8,7 @@ import { formatInTimeZone } from "date-fns-tz";
 import { track } from "@vercel/analytics";
 
 type Slot={start:string;time:string;available:boolean};
-declare global { interface Window { turnstile?: { render:(element:HTMLElement,options:{sitekey:string;callback:(token:string)=>void;"expired-callback":()=>void})=>string; reset:(id:string)=>void } } }
+declare global { interface Window { turnstile?: { render:(element:HTMLElement,options:{sitekey:string;size:"flexible";callback:(token:string)=>void;"expired-callback":()=>void})=>string; reset:(id:string)=>void } } }
 
 export function BookingForm({initialDuration=15}:{initialDuration?:15|30}){
   const [duration,setDuration]=useState<15|30>(initialDuration);
@@ -21,7 +21,7 @@ export function BookingForm({initialDuration=15}:{initialDuration?:15|30}){
   function showCallFallback(){setServiceUnavailable(true);setMessage("");setDate("");setSlot("");setSlots([])}
   async function beginBooking(value:15|30){setDuration(value);track(`booking_duration_${value}`);setLoading(true);try{const response=await fetch("/api/availability");if(!response.ok){showCallFallback();return}setStep(2)}catch{showCallFallback()}finally{setLoading(false)}}
   async function chooseDate(value:string){setDate(value);setSlot("");if(!value)return;setLoading(true);try{const response=await fetch(`/api/availability?date=${value}`);if(!response.ok){showCallFallback();return}const body=await response.json();setSlots(body.slots??[])}catch{showCallFallback()}finally{setLoading(false)}}
-  const renderTurnstile=()=>{if(window.turnstile&&turnstileEl.current&&!widgetId.current){widgetId.current=window.turnstile.render(turnstileEl.current,{sitekey:process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY??"1x00000000000000000000AA",callback:setToken,"expired-callback":()=>setToken("")})}};
+  const renderTurnstile=()=>{if(window.turnstile&&turnstileEl.current&&!widgetId.current){widgetId.current=window.turnstile.render(turnstileEl.current,{sitekey:process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY??"1x00000000000000000000AA",size:"flexible",callback:setToken,"expired-callback":()=>setToken("")})}};
   async function submit(e:React.FormEvent<HTMLFormElement>){
     e.preventDefault();setLoading(true);setMessage("");
     const form=new FormData(e.currentTarget);

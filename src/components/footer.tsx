@@ -13,9 +13,9 @@ export function Footer() {
       </div>
       <div className="shell footer-bottom"><span>© {new Date().getFullYear()} {company.fullName}</span><Link href="/privacy">隐私政策</Link></div>
     </footer>
-    <div className="mobile-cta">
-      <AnalyticsLink href={`tel:${company.phone}`} event="phone_click"><Phone/>立即拨打</AnalyticsLink>
-      <AnalyticsLink href="/contact#booking" event="booking_open" className="primary-mobile">预约通话</AnalyticsLink>
+    <div className="mobile-cta" aria-label="快速联系数程">
+      <AnalyticsLink href={`tel:${company.phone}`} event="phone_click"><Phone/>直接电话</AnalyticsLink>
+      <AnalyticsLink href="/contact#booking" event="booking_open" className="primary-mobile">预约沟通</AnalyticsLink>
     </div>
   </>;
 }
