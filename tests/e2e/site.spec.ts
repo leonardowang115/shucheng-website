@@ -506,7 +506,7 @@ test("mobile navigation keeps calling and every destination within thumb reach",
   const phone = page.getByRole("link", { name: "直接拨打业务电话" });
   await expect(phone).toBeVisible();
   await expect(phone).toHaveAttribute("href", "tel:13182730823");
-  expect(await phone.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+  expect(await phone.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
 
   const menu = page.locator(".menu-button");
   await expect(menu).toBeVisible();
@@ -516,19 +516,26 @@ test("mobile navigation keeps calling and every destination within thumb reach",
   await expect(menu).toHaveAccessibleName("关闭菜单");
   const mobileNav = page.getByRole("dialog", { name: "网站导航" });
   await expect(mobileNav).toBeVisible();
-  await expect(mobileNav.getByRole("button", { name: "关闭菜单", exact: true })).toBeFocused();
+  const closeButton = mobileNav.getByRole("button", { name: "关闭菜单", exact: true });
+  await expect(closeButton).toBeFocused();
+  expect(await closeButton.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
+  expect(await page.locator("main").evaluate((element) => (element as HTMLElement).inert)).toBe(true);
   for (const label of ["首页", "解决方案", "项目经验", "关于数程", "联系与预约"]) {
     const link = mobileNav.getByRole("link", { name: label, exact: true });
     await expect(link).toBeVisible();
     expect(await link.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
   }
   await expect(mobileNav.getByRole("link", { name: "隐私政策", exact: true })).toBeVisible();
+  await mobileNav.locator(".mobile-nav-call").focus();
+  await page.keyboard.press("Tab");
+  await expect(closeButton).toBeFocused();
   expect(await page.locator("body").evaluate((body) => getComputedStyle(body).overflow)).toBe("hidden");
 
   await page.keyboard.press("Escape");
   await expect(mobileNav).toBeHidden();
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(menu).toBeFocused();
+  expect(await page.locator("main").evaluate((element) => (element as HTMLElement).inert)).toBe(false);
   expect(await page.locator("body").evaluate((body) => getComputedStyle(body).overflow)).not.toBe("hidden");
 
   await menu.click();
@@ -539,6 +546,13 @@ test("mobile navigation keeps calling and every destination within thumb reach",
   await page.mouse.click(8, 120);
   await expect(mobileNav).toBeHidden();
 
+  await menu.click();
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect(mobileNav).toBeHidden();
+  expect(await page.locator("body").evaluate((body) => getComputedStyle(body).overflow)).not.toBe("hidden");
+  await expect(page.locator(".desktop-nav")).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
   await menu.click();
   await mobileNav.getByRole("link", { name: "解决方案", exact: true }).click();
   await expect(page).toHaveURL(/\/solutions$/);

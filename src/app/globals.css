@@ -53,14 +53,14 @@
 @media(max-width:900px){
   .site-header{height:64px;z-index:70;backdrop-filter:none}.nav-row{gap:16px}.logo{font-size:22px}.logo span{width:34px;height:34px}
   .mobile-header-actions{display:flex;margin-left:auto;align-items:center;gap:6px}
-  .mobile-phone-button,.menu-button{display:grid;width:44px;height:44px;padding:0;place-items:center;border:0;background:transparent;color:var(--primary)}
+  .mobile-phone-button,.menu-button{display:grid;width:48px;height:48px;padding:0;place-items:center;border:0;background:transparent;color:var(--primary)}
   .mobile-phone-button svg{width:23px;height:23px}.menu-button{margin-left:0;gap:4px;align-content:center;justify-items:center}
   .menu-button i{width:23px;height:2px;background:var(--primary)}
   .mobile-nav-layer{display:block;position:fixed;inset:64px 0 0;z-index:1}
   .mobile-nav-backdrop{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:rgba(9,29,45,.46)}
   .mobile-nav-dialog{position:absolute;top:0;right:0;bottom:0;width:min(86vw,380px);overflow-y:auto;padding:0 max(20px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) 22px;background:#fff;box-shadow:-18px 0 42px rgba(9,29,45,.18);overscroll-behavior:contain}
   .mobile-nav-heading{display:flex;min-height:68px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);color:var(--primary)}
-  .mobile-nav-heading strong{font-size:17px}.mobile-nav-heading button{display:grid;width:44px;height:44px;padding:0;place-items:center;border:0;background:transparent;color:var(--primary);font-size:30px;line-height:1}
+  .mobile-nav-heading strong{font-size:17px}.mobile-nav-heading button{display:grid;width:48px;height:48px;padding:0;place-items:center;border:0;background:transparent;color:var(--primary);font-size:30px;line-height:1}
   .mobile-nav{display:flex;position:static;padding:8px 0 0;flex-direction:column;gap:0;border:0;background:transparent;box-shadow:none}
   .mobile-nav a{display:flex;min-height:52px;padding:12px 2px;align-items:center;border-bottom:1px solid var(--border);color:var(--primary);font-size:17px;font-weight:700}
   .mobile-privacy-link{display:flex;min-height:48px;margin-top:6px;align-items:center;color:var(--muted);font-size:14px}

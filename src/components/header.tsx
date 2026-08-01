@@ -10,11 +10,24 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mobileViewport = window.matchMedia("(max-width: 900px)");
+    const closeAtDesktopWidth = (event: MediaQueryListEvent) => {
+      if (!event.matches) setOpen(false);
+    };
+    mobileViewport.addEventListener("change", closeAtDesktopWidth);
+    return () => mobileViewport.removeEventListener("change", closeAtDesktopWidth);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
+    const backgroundRegions = [...document.querySelectorAll<HTMLElement>("main, footer, .mobile-cta")];
+    const previousInert = backgroundRegions.map((element) => element.inert);
     document.body.style.overflow = "hidden";
+    backgroundRegions.forEach((element) => { element.inert = true; });
     closeButtonRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
@@ -22,11 +35,27 @@ export function Header() {
         setOpen(false);
         menuButtonRef.current?.focus();
       }
+      if (event.key === "Tab") {
+        const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     }
 
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      backgroundRegions.forEach((element, index) => { element.inert = previousInert[index]; });
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [open]);
@@ -71,6 +100,7 @@ export function Header() {
         onClick={() => closeMenu({ restoreFocus: true })}
       />
       <div
+        ref={dialogRef}
         id="mobile-navigation-dialog"
         className="mobile-nav-dialog"
         role="dialog"
