@@ -64,19 +64,26 @@ test("interactive homepage controls and booking duration choices work", async ({
   await expect(page.getByRole("heading", { name: "选择日期和时间" })).toBeVisible();
 });
 
-test("homepage hero leads with business outcomes and three project experience previews", async ({ page }) => {
+test("homepage hero leads with business outcomes and project experience evidence", async ({ page }, testInfo) => {
   await page.goto("/");
   const hero = page.locator(".hero");
   const copy = hero.locator(".hero-copy");
   const card = page.locator(".featured-case");
 
   await expect(copy.getByText("不要再只靠 Excel、邮件和微信群管理业务", { exact: true })).toBeVisible();
+  const isMobile = testInfo.project.name.startsWith("mobile");
   await expect(copy.getByRole("heading", {
     level: 1,
-    name: "订单不漏，库存可查， 发货和经营情况随时有数",
+    name: isMobile
+      ? "订单不漏，库存可查， 发货进度和经营情况随时有数"
+      : "订单不漏，库存可查， 发货和经营情况随时有数",
   })).toBeVisible();
-  await expect(copy.getByText(/数程帮助企业把分散的订单、库存、发货、运输和经营数据连接起来/)).toBeVisible();
-  await expect(copy.getByText(/不会提系统需求也没关系，我们先提供可交互原型/)).toBeVisible();
+  if (isMobile) {
+    await expect(copy.getByText(/把分散在表格和群消息里的订单、库存、发货与经营数据连起来/)).toBeVisible();
+  } else {
+    await expect(copy.getByText(/数程帮助企业把分散的订单、库存、发货、运输和经营数据连接起来/)).toBeVisible();
+    await expect(copy.getByText(/不会提系统需求也没关系，我们先提供可交互原型/)).toBeVisible();
+  }
   await expect(copy.locator(".hero-advantages article")).toHaveCount(3);
   for (const advantage of ["按实际业务定制", "10天内看到原型", "确认方向再开发"]) {
     await expect(copy.getByRole("heading", { name: advantage })).toBeVisible();
@@ -89,6 +96,11 @@ test("homepage hero leads with business outcomes and three project experience pr
   await expect(copy.getByRole("link", { name: "直接电话沟通" })).toHaveAttribute("href", "tel:13182730823");
   await expect(copy.getByRole("link", { name: "预约通话" })).toHaveAttribute("href", "/contact#booking");
 
+  if (isMobile) {
+    await expect(card).toBeHidden();
+    await expect(copy.locator(".mobile-hero-trust")).toBeVisible();
+    return;
+  }
   await expect(card.getByText("核心团队真实项目经验", { exact: true })).toBeVisible();
   await expect(card.getByText("20+", { exact: true })).toBeVisible();
   await expect(card.getByText("企业级项目", { exact: true })).toBeVisible();
@@ -133,14 +145,14 @@ test("experience page presents the complete anonymous project experience system"
   ];
   await expect(main.locator(".experience-case-nav a")).toHaveCount(8);
   const navigationLabels = [
-    "某大型医药集团 园区物流与内部运输调度",
-    "某大型新能源企业 全球供应链运输与费用协同",
-    "某金属制造集团 称重异常与智能出入场",
-    "某化工及危险品企业 订单、运输与费用数字化",
-    "某大宗物料企业 运输、称重与车辆轨迹监管",
-    "某摩托车制造企业 取货计划与自动调度",
-    "某物流企业 自动配载与运输调度",
-    "某航空快递企业 移动运输作业系统",
+    "医药制造 园区物流与内部运输调度",
+    "新能源及光伏 全球供应链运输与费用协同",
+    "金属制造 称重异常与智能出入场",
+    "化工及危险品 订单、运输与费用数字化",
+    "大宗物料 运输、称重与车辆轨迹监管",
+    "摩托车制造 取货计划与自动调度",
+    "物流行业 自动配载与运输调度",
+    "航空快递 移动运输作业系统",
   ];
   for (const [index, anchor] of anchors.entries()) {
     await expect(main.locator(`.experience-case-nav a[href="#${anchor}"]`)).toHaveCount(1);
@@ -400,8 +412,8 @@ test("project experience and delivery timing claims stay consistent across publi
   }
 
   await page.goto("/about");
-  await expect(page.getByText("核心团队累计参与20+个企业级项目", { exact: true })).toBeVisible();
-  await expect(page.getByText(
+  await expect(page.locator(".about-experience-summary:visible")).toHaveText("核心团队累计参与20+个企业级项目");
+  await expect(page.locator(".about-capabilities:visible").getByText(
     "官网精选展示其中8个具有代表性的真实项目经验",
     { exact: true },
   )).toBeVisible();
@@ -637,7 +649,7 @@ test("phone layouts favor readable single-column decisions over compressed deskt
   )).toBe(1);
 
   await page.goto("/about");
-  expect(await page.locator(".principle-grid").evaluate(
+  expect(await page.locator(".principle-grid:visible").evaluate(
     (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length,
   )).toBe(1);
 
@@ -682,6 +694,41 @@ test("long project evidence is progressive on phones and complete on larger scre
   }
 });
 
+test("mobile acquisition views surface trust, decisions, and quick contact before detail", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "single mobile acquisition audit");
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await page.goto("/");
+  await expect(page.locator(".mobile-hero-trust")).toBeVisible();
+  await expect(page.locator(".mobile-hero-trust").getByText("20+", { exact: true })).toBeVisible();
+  await expect(page.locator(".mobile-process-strip li")).toHaveCount(4);
+
+  await page.goto("/solutions");
+  await expect(page.locator(".mobile-solution-card")).toHaveCount(6);
+
+  await page.goto("/experience");
+  await expect(page.locator(".experience-mobile-overview")).toBeVisible();
+  await expect(page.locator(".featured-case-mobile-summary")).toHaveCount(3);
+  await expect(page.locator(".featured-case-mobile-summary>div")).toHaveCount(3);
+
+  await page.goto("/about");
+  await expect(page.locator(".about-mobile-trust article")).toHaveCount(3);
+  await expect(page.locator(".about-mobile-only.about-capabilities")).toBeVisible();
+  await expect(page.locator(".about-desktop-only.about-capabilities")).toBeHidden();
+  const aboutOrder = await page.locator(".about-page").evaluate((element) => ({
+    capabilities: element.querySelector<HTMLElement>(".about-mobile-only.about-capabilities")!.getBoundingClientRect().top,
+    principles: element.querySelector<HTMLElement>(".about-mobile-only.about-principles")!.getBoundingClientRect().top,
+  }));
+  expect(aboutOrder.capabilities).toBeLessThan(aboutOrder.principles);
+
+  await page.goto("/contact");
+  const quick = page.locator(".contact-mobile-quick");
+  await expect(quick).toBeVisible();
+  await expect(quick.getByRole("link", { name: "立即拨打" })).toHaveAttribute("href", "tel:13182730823");
+  await expect(quick.getByRole("link", { name: "预约15分钟" })).toHaveAttribute("href", "/contact?duration=15#booking");
+  await expect(quick.getByRole("link", { name: "预约30分钟" })).toHaveAttribute("href", "/contact?duration=30#booking");
+});
+
 test("booking fields remain usable at 320px and release space while the keyboard is active", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "single compact-form audit");
   await page.setViewportSize({ width: 320, height: 700 });
@@ -703,6 +750,8 @@ test("booking fields remain usable at 320px and release space while the keyboard
   await page.getByRole("button", { name: "下一步" }).click();
 
   const name = page.getByLabel(/称呼/);
+  await expect(page.getByLabel(/手机号/)).toHaveAttribute("type", "tel");
+  await expect(page.getByLabel(/手机号/)).toHaveAttribute("inputmode", "tel");
   await name.focus();
   expect(await name.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);
   await expect(page.locator(".mobile-cta")).toBeHidden();

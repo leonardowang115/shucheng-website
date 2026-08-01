@@ -4,6 +4,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { company } from "@/content/site";
 import "./globals.css";
+import "./mobile-acquisition.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.shucheng-info.com";
 export const metadata: Metadata = {

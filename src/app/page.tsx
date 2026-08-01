@@ -1,7 +1,7 @@
 import { AnalyticsLink } from "@/components/analytics-link";
 import { BusinessDemo } from "@/components/business-demo";
-import { FeaturedCaseCard } from "@/components/featured-case-card";
-import { Arrow, Phone } from "@/components/icons";
+import { FeaturedCaseCard, MobileExperienceTrust } from "@/components/featured-case-card";
+import { Arrow, BusinessIcon, Phone, type BusinessIconName } from "@/components/icons";
 import { SectionTitle } from "@/components/section";
 import {
   experiencePositioning,
@@ -18,18 +18,19 @@ const differences = [
 ];
 const delivery = ["初步沟通", "判断方向", "付费方案与原型", "迭代开发", "分阶段验收", "部署与支持"];
 const heroAdvantages = [
-  ["按实际业务定制", "不要求企业迁就固定软件。"],
-  [deliveryTiming.prototypeTitle, deliveryTiming.prototypeCondition],
-  ["确认方向再开发", "先确认流程和页面，降低正式开发后发现方向不适合的风险。"],
+  ["按实际业务定制", "不要求企业迁就固定软件。", "custom"],
+  [deliveryTiming.prototypeTitle, deliveryTiming.prototypeCondition, "prototype"],
+  ["确认方向再开发", "先确认流程和页面，降低正式开发后发现方向不适合的风险。", "delivery"],
 ] as const;
+const mobileProcess = ["业务问题", "交互原型", "确认方向", "开发交付"];
 
 export default function Home() {
   return <div className="home-page">
     <section className="hero"><div className="shell hero-grid">
-      <div className="hero-copy"><p className="hero-kicker">不要再只靠 Excel、邮件和微信群管理业务</p><h1><span>订单不漏，库存可查，</span><em>发货和经营情况随时有数</em></h1><div className="hero-description"><p>数程帮助企业把分散的订单、库存、发货、运输和经营数据连接起来，减少重复录入、信息传错、进度不清和月底反复对账。</p><p>不套固定软件，按照企业实际流程定制。不会提系统需求也没关系，我们先提供可交互原型，方向确认后再开始开发。</p></div><div className="hero-advantages">{heroAdvantages.map((advantage,index)=><article key={advantage[0]}><span>{String(index+1).padStart(2,"0")}</span><h2>{advantage[0]}</h2><p>{advantage[1]}</p></article>)}</div><div className="button-row hero-actions"><AnalyticsLink className="button" href={`tel:${company.phone}`} event="phone_click"><Phone/>直接电话沟通</AnalyticsLink><AnalyticsLink className="button button-outline" href="/contact#booking" event="booking_open">预约通话<Arrow/></AnalyticsLink></div></div>
+      <div className="hero-copy"><p className="hero-kicker">不要再只靠 Excel、邮件和微信群管理业务</p><h1><span>订单不漏，库存可查，</span><em><span className="hero-desktop-line">发货和经营情况随时有数</span><span className="hero-mobile-line">发货进度和经营情况随时有数</span></em></h1><div className="hero-description"><div className="hero-desktop-description"><p>数程帮助企业把分散的订单、库存、发货、运输和经营数据连接起来，减少重复录入、信息传错、进度不清和月底反复对账。</p><p>不套固定软件，按照企业实际流程定制。不会提系统需求也没关系，我们先提供可交互原型，方向确认后再开始开发。</p></div><p className="hero-mobile-description">把分散在表格和群消息里的订单、库存、发货与经营数据连起来。不会提系统需求也没关系，先看可交互原型，确认方向后再开发。</p></div><div className="hero-advantages">{heroAdvantages.map((advantage,index)=><article key={advantage[0]}><BusinessIcon name={advantage[2] as BusinessIconName}/><span>{String(index+1).padStart(2,"0")}</span><h2>{advantage[0]}</h2><p>{advantage[1]}</p></article>)}</div><div className="button-row hero-actions"><AnalyticsLink className="button" href={`tel:${company.phone}`} event="phone_click"><Phone/>直接电话沟通</AnalyticsLink><AnalyticsLink className="button button-outline" href="/contact#booking" event="booking_open">预约通话<Arrow/></AnalyticsLink></div><MobileExperienceTrust/></div>
       <FeaturedCaseCard/>
     </div></section>
-    <section className="proof"><div className="shell proof-row"><div><span>来自企业级项目的一线经验</span><p>核心团队项目经验覆盖订单、仓储、园区物流、运输执行、自动调度、费用管理、异常预警和多系统协同。</p></div><ul>{homeExperienceDirections.map((direction)=><li key={direction.title}>{direction.title}</li>)}</ul></div></section>
+    <section className="proof"><div className="shell proof-row"><div><span>来自企业级项目的一线经验</span><p>核心团队项目经验覆盖订单、仓储、园区物流、运输执行、自动调度、费用管理、异常预警和多系统协同。</p></div><ul>{homeExperienceDirections.map((direction)=><li key={direction.title}>{direction.title}</li>)}</ul><ol className="mobile-process-strip" aria-label="合作流程">{mobileProcess.map((item,index)=><li key={item}><span>{index+1}</span><strong>{item}</strong></li>)}</ol></div></section>
     <section className="section"><div className="shell"><SectionTitle eyebrow="经营难题" title="经营损失，往往从反复发生的错漏开始" intro="问题不一定是缺少软件，而是流程、信息和现有系统没有真正连起来。"/><div className="problem-grid">{problems.map(p=><article className="problem-card" key={p.title}><span>{p.n}</span><h3>{p.title}</h3><p>{p.text}</p><div><small>经营影响</small>{p.impact}</div></article>)}</div></div></section>
     <section className="section section-gray"><div className="shell"><SectionTitle eyebrow="解决方案" title="围绕实际业务解决问题，不套用一套固定产品" intro="从影响交付、库存、客户、现金和利润的关键环节开始。"/><div className="solution-grid">{solutions.map((s,i)=><AnalyticsLink event="solution_view" eventData={{solution:s.id}} href={`/solutions#${s.id}`} className="solution-card" key={s.id}><span>0{i+1}</span><h3>{s.title}</h3><p>{s.intro}</p><b>了解如何处理 <Arrow/></b></AnalyticsLink>)}</div></div></section>
     <section className="section dark-section"><div className="shell difference-grid"><div><SectionTitle eyebrow="数程的方式" title="系统适应业务，业务不迁就软件"/><p className="difference-summary">标准软件通常要求企业适应固定流程，传统开发往往先收需求再写代码。数程先判断真正影响经营的问题，用可交互原型确认方向，再分阶段投入。</p></div><div className="difference-list">{differences.map((d,i)=><div key={d[0]}><span>0{i+1}</span><h3>{d[0]}</h3><p>{d[1]}</p></div>)}</div></div></section>

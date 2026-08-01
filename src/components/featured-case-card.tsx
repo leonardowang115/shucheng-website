@@ -57,3 +57,14 @@ export function FeaturedCaseCard() {
     </aside>
   );
 }
+
+export function MobileExperienceTrust() {
+  return (
+    <aside className="mobile-hero-trust" aria-label="核心团队项目经验摘要">
+      <div><strong>{projectExperienceSummary.totalLabel}</strong><span>{projectExperienceSummary.unitLabel}</span></div>
+      <p>{projectExperienceSummary.cardDescription}</p>
+      <small>{projectExperienceSummary.selectedCaseCount}个精选案例 · 新能源、医药、制造、化工、物流等行业</small>
+      <Link href="/experience">查看项目经验 →</Link>
+    </aside>
+  );
+}

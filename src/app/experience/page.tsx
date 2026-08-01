@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ContactCta } from "@/components/contact-cta";
 import { PageHero, SectionTitle } from "@/components/section";
 import { ResponsiveDisclosure } from "@/components/responsive-disclosure";
+import { BusinessIcon } from "@/components/icons";
 import {
   experienceCapabilities,
   experienceDisclaimer,
@@ -55,7 +56,7 @@ function ExperienceCaseNav({ projects }: { projects: ProjectCase[] }) {
     <nav className="experience-case-nav" aria-label="全部项目快速导航">
       {projects.map((project) => (
         <a href={`#${project.id}`} key={project.id}>
-          <span>{project.clientLabel}</span>
+          <span>{project.industry}</span>
           <strong>{project.shortTitle}</strong>
         </a>
       ))}
@@ -102,6 +103,12 @@ function DetailedFeaturedCase({ project, mobileOpen = false }: { project: Projec
           ))}
         </dl>
       </header>
+
+      <div className="featured-case-mobile-summary">
+        <p>{project.shortSummary}</p>
+        <ul>{project.detailMetrics?.slice(0, 3).map((metric) => <li key={metric}>{metric}</li>)}</ul>
+        {project.result?.[0] && <div><strong>项目结果</strong><p>{project.result[0]}</p></div>}
+      </div>
 
       <ResponsiveDisclosure className="featured-case-disclosure" mobileOpen={mobileOpen}>
         <div className="featured-case-body">
@@ -226,6 +233,13 @@ export default function ExperiencePage() {
         intro={experiencePageIntro}
       />
 
+      <section className="experience-mobile-overview shell" aria-label="项目经验概览">
+        <div><strong>{projectExperienceSummary.totalLabel}</strong><span>{projectExperienceSummary.unitLabel}</span></div>
+        <div><strong>{projectExperienceSummary.selectedCaseCount}</strong><span>个精选案例</span></div>
+        <p>{projectExperienceSummary.industries}</p>
+        <a href="#medical-campus-logistics">查看重点案例 ↓</a>
+      </section>
+
       <section className="experience-positioning">
         <div className="shell">
           <strong>{projectExperienceSummary.headline}</strong>
@@ -289,6 +303,7 @@ export default function ExperiencePage() {
           <div className="experience-capability-matrix">
             {experienceCapabilities.map((capability, index) => (
               <article key={capability.title}>
+                <BusinessIcon name="process" />
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <h3>{capability.title}</h3>
                 <p>{capability.description}</p>
