@@ -97,6 +97,7 @@
 
 /* Responsive project disclosures */
 .featured-case-disclosure>summary,.supporting-case-disclosure>summary{display:none}.supporting-case-disclosure{display:flex;flex:1;flex-direction:column}.disclosure-close-label{display:none}
+@media(min-width:601px){.featured-case-disclosure:not([open])>:not(summary),.supporting-case-disclosure:not([open])>:not(summary){display:block}}
 @media(max-width:600px){
   .featured-case-disclosure>summary,.supporting-case-disclosure>summary{display:flex;min-height:54px;padding:12px 20px;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--border);background:#f7f9fb;color:var(--accent);font-size:14px;font-weight:700;cursor:pointer;list-style:none}
   .featured-case-disclosure>summary::-webkit-details-marker,.supporting-case-disclosure>summary::-webkit-details-marker{display:none}

@@ -266,8 +266,8 @@ export default function ExperiencePage() {
             intro="重点展示已确认的项目范围、建设内容与事实性结果。"
           />
           <div className="featured-experience-list">
-            {featuredCases.map((project, index) => (
-              <DetailedFeaturedCase project={project} mobileOpen={index === 0} key={project.id} />
+            {featuredCases.map((project) => (
+              <DetailedFeaturedCase project={project} key={project.id} />
             ))}
           </div>
         </div>

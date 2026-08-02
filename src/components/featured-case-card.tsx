@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   compactExperienceDisclaimer,
@@ -59,12 +60,26 @@ export function FeaturedCaseCard() {
 }
 
 export function MobileExperienceTrust() {
+  const longTermProject = selectedProjectCases.find((project) => project.id === "global-supply-chain");
   return (
     <aside className="mobile-hero-trust" aria-label="核心团队项目经验摘要">
-      <div><strong>{projectExperienceSummary.totalLabel}</strong><span>{projectExperienceSummary.unitLabel}</span></div>
-      <p>{projectExperienceSummary.cardDescription}</p>
-      <small>{projectExperienceSummary.selectedCaseCount}个精选案例 · 新能源、医药、制造、化工、物流等行业</small>
-      <Link href="/experience">查看项目经验 →</Link>
+      <Image
+        alt="抽象的企业数据与供应链连接网络"
+        className="mobile-trust-image"
+        fill
+        sizes="(max-width: 600px) calc(100vw - 28px), 1px"
+        src="/images/mobile-enterprise-network.webp"
+      />
+      <div className="mobile-trust-content">
+        <p>核心团队真实项目经验</p>
+        <div className="mobile-trust-metrics">
+          <div className="mobile-trust-metric"><strong>{projectExperienceSummary.totalLabel}</strong><span>{projectExperienceSummary.unitLabel}</span></div>
+          <div className="mobile-trust-metric"><strong>{projectExperienceSummary.selectedCaseCount}</strong><span>精选案例</span></div>
+          <div className="mobile-trust-metric"><strong>{longTermProject?.period}</strong><span>六期持续项目</span></div>
+        </div>
+        <small>覆盖新能源、医药、制造、化工、物流等真实业务场景</small>
+        <Link href="/experience">查看项目经验 →</Link>
+      </div>
     </aside>
   );
 }

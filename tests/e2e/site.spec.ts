@@ -412,11 +412,16 @@ test("project experience and delivery timing claims stay consistent across publi
   }
 
   await page.goto("/about");
-  await expect(page.locator(".about-experience-summary:visible")).toHaveText("核心团队累计参与20+个企业级项目");
-  await expect(page.locator(".about-capabilities:visible").getByText(
-    "官网精选展示其中8个具有代表性的真实项目经验",
-    { exact: true },
-  )).toBeVisible();
+  if (page.viewportSize()!.width <= 600) {
+    await expect(page.locator(".about-mobile-trust").getByText("20+", { exact: true })).toBeVisible();
+    await expect(page.locator(".about-mobile-trust").getByText("企业项目经验", { exact: true })).toBeVisible();
+  } else {
+    await expect(page.locator(".about-experience-summary:visible")).toHaveText("核心团队累计参与20+个企业级项目");
+    await expect(page.locator(".about-capabilities:visible").getByText(
+      "官网精选展示其中8个具有代表性的真实项目经验",
+      { exact: true },
+    )).toBeVisible();
+  }
 
   for (const path of ["/", "/experience", "/about", "/solutions"]) {
     await page.goto(path);
@@ -671,9 +676,12 @@ test("long project evidence is progressive on phones and complete on larger scre
   await page.goto("/experience");
   const featured = page.locator(".featured-case-disclosure");
   await expect(featured).toHaveCount(3);
-  await expect(featured.nth(0)).toHaveAttribute("open", "");
+  await expect(featured.nth(0)).not.toHaveAttribute("open", "");
   await expect(featured.nth(1)).not.toHaveAttribute("open", "");
   await expect(featured.nth(2)).not.toHaveAttribute("open", "");
+  await expect(featured.nth(0).locator(".featured-case-body")).toBeHidden();
+  await featured.nth(0).locator("summary").click();
+  await expect(featured.nth(0).locator(".featured-case-body")).toBeVisible();
   await expect(featured.nth(1).locator(".featured-case-body")).toBeHidden();
   await featured.nth(1).locator("summary").click();
   await expect(featured.nth(1).locator(".featured-case-body")).toBeVisible();
@@ -694,17 +702,36 @@ test("long project evidence is progressive on phones and complete on larger scre
   }
 });
 
+test("experience disclosures are collapsed in server HTML before mobile hydration", async ({ request }) => {
+  const response = await request.get("/experience");
+  expect(response.ok()).toBeTruthy();
+  const html = await response.text();
+  const featuredDisclosureTags = html.match(/<details[^>]*featured-case-disclosure[^>]*>/g) ?? [];
+  expect(featuredDisclosureTags).toHaveLength(3);
+  expect(featuredDisclosureTags.every((tag) => !/\sopen(?:=|\s|>)/.test(tag))).toBeTruthy();
+});
+
 test("mobile acquisition views surface trust, decisions, and quick contact before detail", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "single mobile acquisition audit");
   await page.setViewportSize({ width: 390, height: 844 });
 
   await page.goto("/");
-  await expect(page.locator(".mobile-hero-trust")).toBeVisible();
-  await expect(page.locator(".mobile-hero-trust").getByText("20+", { exact: true })).toBeVisible();
-  await expect(page.locator(".mobile-process-strip li")).toHaveCount(4);
+  const trust = page.locator(".mobile-hero-trust");
+  await expect(trust).toBeVisible();
+  await expect(trust.locator("img")).toBeVisible();
+  await expect(trust.locator(".mobile-trust-metric")).toHaveCount(3);
+  await expect(trust.getByText("20+", { exact: true })).toBeVisible();
+  await expect(trust.getByText("8", { exact: true })).toBeVisible();
+  await expect(trust.getByText("2021—2026", { exact: true })).toBeVisible();
+  await expect(page.locator(".mobile-process-strip li")).toHaveCount(5);
 
   await page.goto("/solutions");
   await expect(page.locator(".mobile-solution-card")).toHaveCount(6);
+  const solutionDisclosures = page.locator(".solution-mobile-detail");
+  await expect(solutionDisclosures).toHaveCount(6);
+  await expect(solutionDisclosures.first()).not.toHaveAttribute("open", "");
+  await solutionDisclosures.first().locator("summary").click();
+  await expect(solutionDisclosures.first().getByText("常见现状", { exact: true })).toBeVisible();
 
   await page.goto("/experience");
   await expect(page.locator(".experience-mobile-overview")).toBeVisible();
@@ -713,10 +740,17 @@ test("mobile acquisition views surface trust, decisions, and quick contact befor
 
   await page.goto("/about");
   await expect(page.locator(".about-mobile-trust article")).toHaveCount(3);
-  await expect(page.locator(".about-mobile-only.about-capabilities")).toBeVisible();
+  await expect(page.locator(".about-mobile-trust").getByText("20+", { exact: true })).toBeVisible();
+  await expect(page.locator(".about-mobile-trust").getByText("6+", { exact: true })).toBeVisible();
+  await expect(page.locator(".about-mobile-trust").getByText("多年", { exact: true })).toBeVisible();
+  const directions = page.locator(".about-mobile-directions article");
+  await expect(directions).toHaveCount(4);
+  for (const direction of ["业务理解", "系统设计", "开发交付", "持续优化"]) {
+    await expect(page.locator(".about-mobile-directions").getByRole("heading", { name: direction, exact: true })).toBeVisible();
+  }
   await expect(page.locator(".about-desktop-only.about-capabilities")).toBeHidden();
   const aboutOrder = await page.locator(".about-page").evaluate((element) => ({
-    capabilities: element.querySelector<HTMLElement>(".about-mobile-only.about-capabilities")!.getBoundingClientRect().top,
+    capabilities: element.querySelector<HTMLElement>(".about-mobile-directions")!.getBoundingClientRect().top,
     principles: element.querySelector<HTMLElement>(".about-mobile-only.about-principles")!.getBoundingClientRect().top,
   }));
   expect(aboutOrder.capabilities).toBeLessThan(aboutOrder.principles);
@@ -806,9 +840,10 @@ test("public project experience stays anonymous and shows the homepage capabilit
   for (const path of ["/", "/experience"]) {
     await page.goto(path);
     await expect(page.getByText(/天合光能/)).toHaveCount(0);
-    await expect(page.locator("img, .case-media")).toHaveCount(0);
+    await expect(page.locator(".case-media, img[alt*='客户'], img[alt*='项目截图']")).toHaveCount(0);
   }
   await page.goto("/");
+  await expect(page.getByAltText("抽象的企业数据与供应链连接网络")).toHaveCount(1);
   const proof = page.locator(".proof");
   for (const direction of [
     "全球供应链与多区域协同",

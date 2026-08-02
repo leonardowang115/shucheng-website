@@ -2,7 +2,8 @@ import { ContactCta } from "@/components/contact-cta";
 import { BusinessIcon } from "@/components/icons";
 import { PageHero, SectionTitle } from "@/components/section";
 import { projectExperienceSummary } from "@/content/featured-case";
-import { company, deliveryTiming } from "@/content/site";
+import { aboutMobilePresentation } from "@/content/mobile-presentation";
+import { company } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata(
@@ -51,6 +52,21 @@ function CapabilitiesSection({ className }: { className: string }) {
   </section>;
 }
 
+function MobileCapabilityDirections() {
+  return <section className="section section-gray about-mobile-directions" aria-labelledby="mobile-directions-title">
+    <div className="shell">
+      <SectionTitle eyebrow="数程的能力" title="从理解业务到持续优化" />
+      <div>
+        {aboutMobilePresentation.directions.map((direction) => <article key={direction.title}>
+          <BusinessIcon name={direction.icon} />
+          <h3>{direction.title}</h3>
+          <p>{direction.description}</p>
+        </article>)}
+      </div>
+    </div>
+  </section>;
+}
+
 export default function AboutPage() {
   return <div className="about-page">
     <PageHero
@@ -59,11 +75,11 @@ export default function AboutPage() {
       intro="数程面向数字化能力不足的中小企业，用业务判断、方案设计与技术交付，帮助企业减少每天反复发生的错漏和延误。"
     />
     <section className="about-mobile-trust shell" aria-label="数程经验与交付摘要">
-      <article><strong>{projectExperienceSummary.totalLabel}</strong><span>企业级项目经验</span></article>
-      <article><strong>{projectExperienceSummary.selectedCaseCount}</strong><span>个精选案例</span></article>
-      <article><strong>{deliveryTiming.prototypeTitle.replace("内看到原型", "")}</strong><span>内看到交互原型</span></article>
+      {aboutMobilePresentation.metrics.map((metric) => <article key={metric.label}>
+        <strong>{metric.value}</strong><span>{metric.label}</span>
+      </article>)}
     </section>
-    <CapabilitiesSection className="about-mobile-only" />
+    <MobileCapabilityDirections />
     <PrinciplesSection className="about-mobile-only" />
     <PrinciplesSection className="about-desktop-only" />
     <CapabilitiesSection className="about-desktop-only" />

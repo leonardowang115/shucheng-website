@@ -13,7 +13,7 @@ export function ResponsiveDisclosure({
   className,
   mobileOpen = false,
 }: ResponsiveDisclosureProps) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(mobileOpen);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 600px)");
