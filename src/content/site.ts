@@ -17,11 +17,11 @@ export const navigation = [
 ] as const;
 
 export const problems = [
-  { n: "01", title: "发货变化依赖人工传递", text: "订单一改，仓库、运输和业务人员要逐一通知。", impact: "容易漏传、错发，交付时间失去控制。" },
-  { n: "02", title: "库存数据不能完全相信", text: "系统数、表格数和实际库存经常对不上。", impact: "可能多备货、少发货，资金被库存占用。" },
-  { n: "03", title: "运输过程看不清", text: "车辆、节点和异常散落在微信与电话里。", impact: "客户追问时无法及时回答，异常处理滞后。" },
-  { n: "04", title: "报表依赖人工整理", text: "每周重复复制、核对、合并多份表格。", impact: "数据出来得晚，经营判断可能基于旧信息。" },
-  { n: "05", title: "系统之间仍靠人搬数据", text: "ERP、进销存和业务表格各自独立。", impact: "重复录入增加工作量，也制造新的错误。" },
+  { n: "01", icon: "orders", title: "发货变化依赖人工传递", mobileTitle: "订单变化没人知道", text: "订单一改，仓库、运输和业务人员要逐一通知。", impact: "容易漏传、错发，交付时间失去控制。", mobileImpact: "容易漏单、错发或重复沟通。" },
+  { n: "02", icon: "inventory", title: "库存数据不能完全相信", mobileTitle: "库存数据对不上", text: "系统数、表格数和实际库存经常对不上。", impact: "可能多备货、少发货，资金被库存占用。", mobileImpact: "影响发货判断，可能造成缺货或积压。" },
+  { n: "03", icon: "transport", title: "运输过程看不清", mobileTitle: "发货进度看不清", text: "车辆、节点和异常散落在微信与电话里。", impact: "客户追问时无法及时回答，异常处理滞后。", mobileImpact: "客户询问时只能临时找人确认。" },
+  { n: "04", icon: "reports", title: "报表依赖人工整理", mobileTitle: "报表依赖人工整理", text: "每周重复复制、核对、合并多份表格。", impact: "数据出来得晚，经营判断可能基于旧信息。", mobileImpact: "月底才能发现问题，经营判断滞后。" },
+  { n: "05", icon: "integration", title: "系统之间仍靠人搬数据", mobileTitle: "系统之间仍靠人搬数据", text: "ERP、进销存和业务表格各自独立。", impact: "重复录入增加工作量，也制造新的错误。", mobileImpact: "重复录入增加工作量，也制造新的错误。" },
 ] as const;
 
 export const solutions = [
@@ -36,6 +36,10 @@ export const solutions = [
 export const deliveryTiming = {
   prototypeTitle: "10天内看到原型",
   prototypeCondition: "核心需求和基础资料明确后，提供可点击、可体验的交互原型。",
+  mobilePrototypeLead: "不会提系统需求也没关系，核心需求和资料明确后，",
+  mobilePrototypeEmphasis: "10天内先看可交互原型",
+  mobilePrototypeTail: "，确认方向后再开发。",
+  mobileDeliveryPrototypeCondition: "核心需求和基础资料明确后，先提供可点击、可体验的交互原型。",
   prototypeCommitment: "核心需求和基础资料明确后，10天内提供可交互原型。",
   prototypeExplanation:
     "原型可以点击和体验主要页面及业务流程，用于提前确认系统方向、使用方式和业务逻辑。",

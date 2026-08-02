@@ -6,12 +6,16 @@ type ResponsiveDisclosureProps = {
   children: ReactNode;
   className: string;
   mobileOpen?: boolean;
+  openLabel?: string;
+  closeLabel?: string;
 };
 
 export function ResponsiveDisclosure({
   children,
   className,
   mobileOpen = false,
+  openLabel = "查看完整项目内容",
+  closeLabel = "收起项目内容",
 }: ResponsiveDisclosureProps) {
   const [open, setOpen] = useState(mobileOpen);
 
@@ -30,8 +34,8 @@ export function ResponsiveDisclosure({
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       <summary>
-        <span className="disclosure-open-label">查看完整项目内容</span>
-        <span className="disclosure-close-label">收起项目内容</span>
+        <span className="disclosure-open-label">{openLabel}</span>
+        <span className="disclosure-close-label">{closeLabel}</span>
         <i aria-hidden="true">＋</i>
       </summary>
       {children}

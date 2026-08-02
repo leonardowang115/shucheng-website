@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { company, navigation } from "@/content/site";
 import { AnalyticsLink } from "./analytics-link";
@@ -67,7 +68,17 @@ export function Header() {
 
   return <header className="site-header">
     <div className="shell nav-row">
-      <Link href="/" className="logo" aria-label="数程首页"><span>数</span>程</Link>
+      <Link href="/" className="logo header-logo" aria-label="数程首页">
+        <Image
+          alt=""
+          className="header-brand-mark"
+          height={460}
+          src="/images/shucheng-mark.png"
+          width={192}
+        />
+        <span className="header-logo-legacy" aria-hidden="true">数</span>
+        <b className="header-brand-name"><i aria-hidden="true">数</i>程</b>
+      </Link>
       <nav className="desktop-nav" aria-label="主导航">
         {navigation.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
       </nav>

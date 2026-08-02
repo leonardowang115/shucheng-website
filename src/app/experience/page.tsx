@@ -110,7 +110,12 @@ function DetailedFeaturedCase({ project, mobileOpen = false }: { project: Projec
         {project.result?.[0] && <div><strong>项目结果</strong><p>{project.result[0]}</p></div>}
       </div>
 
-      <ResponsiveDisclosure className="featured-case-disclosure" mobileOpen={mobileOpen}>
+      <ResponsiveDisclosure
+        className="featured-case-disclosure"
+        closeLabel="收起完整案例"
+        mobileOpen={mobileOpen}
+        openLabel="展开完整案例"
+      >
         <div className="featured-case-body">
           <div className="case-context-grid">
             <section>
@@ -237,7 +242,9 @@ export default function ExperiencePage() {
         <div><strong>{projectExperienceSummary.totalLabel}</strong><span>{projectExperienceSummary.unitLabel}</span></div>
         <div><strong>{projectExperienceSummary.selectedCaseCount}</strong><span>个精选案例</span></div>
         <p>{projectExperienceSummary.industries}</p>
-        <a href="#medical-campus-logistics">查看重点案例 ↓</a>
+        <nav className="experience-mobile-featured-links" aria-label="三个重点案例">
+          {featuredCases.map((project) => <a href={`#${project.id}`} key={project.id}>{project.shortTitle}<span>↓</span></a>)}
+        </nav>
       </section>
 
       <section className="experience-positioning">

@@ -66,6 +66,7 @@ export const compactExperienceDisclaimer =
 
 const totalProjectLabel = "20+";
 const selectedCaseCount = 8;
+const representativeIndustryCount = 8;
 
 export const projectExperienceSummary = {
   totalLabel: totalProjectLabel,
@@ -73,6 +74,7 @@ export const projectExperienceSummary = {
   headline: `核心团队累计参与${totalProjectLabel}个企业级项目`,
   cardDescription: "核心团队累计参与的企业级项目",
   selectedCaseCount,
+  representativeIndustryCount,
   description: `官网精选展示其中${selectedCaseCount}个具有代表性的真实项目经验`,
   selectedCasesDescription:
     `官网精选展示其中${selectedCaseCount}个具有代表性的真实项目经验，覆盖医药、新能源、金属、化工、大宗物料、制造、物流和航空快递等行业场景。`,

@@ -47,8 +47,12 @@ test("all internal links resolve and telephone actions use the business number",
 
 test("interactive homepage controls and booking duration choices work", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: /运输安排更新/ }).click();
-  await expect(page.getByText(/当前：运输安排更新/)).toBeVisible();
+  if (page.viewportSize()!.width <= 600) {
+    await expect(page.locator(".home-business-demo")).toBeHidden();
+  } else {
+    await page.getByRole("tab", { name: /运输安排更新/ }).click();
+    await expect(page.getByText(/当前：运输安排更新/)).toBeVisible();
+  }
   await page.getByText("是否必须更换现有 ERP？").click();
   await expect(page.getByText(/我们会先评估已有系统/)).toBeVisible();
   await page.route("**/api/availability", (route) => route.fulfill({
@@ -75,30 +79,32 @@ test("homepage hero leads with business outcomes and project experience evidence
   await expect(copy.getByRole("heading", {
     level: 1,
     name: isMobile
-      ? "订单不漏，库存可查， 发货进度和经营情况随时有数"
+      ? "订单不漏，库存可查 发货进度和经营情况随时有数"
       : "订单不漏，库存可查， 发货和经营情况随时有数",
   })).toBeVisible();
   if (isMobile) {
-    await expect(copy.getByText(/把分散在表格和群消息里的订单、库存、发货与经营数据连起来/)).toBeVisible();
+    await expect(copy.getByText(/把分散在表格和群消息里的订单、库存、发货与经营数据接起来/)).toBeVisible();
+    await expect(copy.locator(".hero-advantages")).toBeHidden();
+    await expect(copy.locator(".hero-mobile-prototype")).toContainText("10天内先看可交互原型");
   } else {
     await expect(copy.getByText(/数程帮助企业把分散的订单、库存、发货、运输和经营数据连接起来/)).toBeVisible();
     await expect(copy.getByText(/不会提系统需求也没关系，我们先提供可交互原型/)).toBeVisible();
+    await expect(copy.locator(".hero-advantages article")).toHaveCount(3);
+    for (const advantage of ["按实际业务定制", "10天内看到原型", "确认方向再开发"]) {
+      await expect(copy.getByRole("heading", { name: advantage })).toBeVisible();
+    }
+    await expect(copy.getByText(
+      "核心需求和基础资料明确后，提供可点击、可体验的交互原型。",
+      { exact: true },
+    )).toBeVisible();
   }
-  await expect(copy.locator(".hero-advantages article")).toHaveCount(3);
-  for (const advantage of ["按实际业务定制", "10天内看到原型", "确认方向再开发"]) {
-    await expect(copy.getByRole("heading", { name: advantage })).toBeVisible();
-  }
-  await expect(copy.getByText(
-    "核心需求和基础资料明确后，提供可点击、可体验的交互原型。",
-    { exact: true },
-  )).toBeVisible();
   await expect(copy.getByText(/约4周/)).toHaveCount(0);
   await expect(copy.getByRole("link", { name: "直接电话沟通" })).toHaveAttribute("href", "tel:13182730823");
   await expect(copy.getByRole("link", { name: "预约通话" })).toHaveAttribute("href", "/contact#booking");
 
   if (isMobile) {
     await expect(card).toBeHidden();
-    await expect(copy.locator(".mobile-hero-trust")).toBeVisible();
+    await expect(page.locator(".mobile-experience-section .mobile-hero-trust")).toBeVisible();
     return;
   }
   await expect(card.getByText("核心团队真实项目经验", { exact: true })).toBeVisible();
@@ -306,7 +312,11 @@ test("global supply chain case presents its confirmed six-phase evolution", asyn
   await page.goto("/experience");
   const project = page.locator("#global-supply-chain");
   const disclosure = project.locator(".featured-case-disclosure");
-  if (await disclosure.getAttribute("open") === null) await disclosure.locator("summary").click();
+  if (page.viewportSize()!.width <= 600) {
+    if (await disclosure.getAttribute("open") === null) await disclosure.locator("summary").click();
+  } else {
+    await expect(disclosure).toHaveAttribute("open", "");
+  }
 
   for (const metadata of [
     ["时间", "2021—2026"],
@@ -368,31 +378,37 @@ test("booking safely falls back to a direct call when the service is not configu
 test("project experience and delivery timing claims stay consistent across public pages", async ({ page }) => {
   await page.goto("/");
   const proof = page.locator(".proof");
-  await expect(proof.getByText("来自企业级项目的一线经验", { exact: true })).toBeVisible();
+  const mobile = page.viewportSize()!.width <= 600;
+  await expect(proof.getByText("来自企业级项目的一线经验", { exact: true }))[mobile ? "toBeAttached" : "toBeVisible"]();
   await expect(proof.getByText(
     "核心团队项目经验覆盖订单、仓储、园区物流、运输执行、自动调度、费用管理、异常预警和多系统协同。",
     { exact: true },
-  )).toBeVisible();
+  ))[mobile ? "toBeAttached" : "toBeVisible"]();
   for (const direction of [
     "全球供应链与多区域协同",
     "园区物流与内部作业",
     "自动调度与异常管理",
     "多系统及软硬件连接",
   ]) {
-    await expect(proof.getByText(direction, { exact: true })).toBeVisible();
+    await expect(proof.getByText(direction, { exact: true }))[mobile ? "toBeAttached" : "toBeVisible"]();
   }
 
-  const deliverySection = page.getByRole("heading", {
-    name: "先判断，后投入；先看见，再开发",
-  }).locator("..").locator("..");
+  const deliverySection = mobile
+    ? page.locator(".home-desktop-delivery")
+    : page.getByRole("heading", {
+      name: "先判断，后投入；先看见，再开发",
+    }).locator("..").locator("..");
   for (const statement of [
     "核心需求和基础资料明确后，10天内提供可交互原型。",
     "原型可以点击和体验主要页面及业务流程，用于提前确认系统方向、使用方式和业务逻辑。",
     "原型和项目范围确认后，再进入正式开发。",
   ]) {
-    await expect(deliverySection.getByText(statement, { exact: true })).toBeVisible();
+    await expect(deliverySection.getByText(statement, { exact: true }))[mobile ? "toBeAttached" : "toBeVisible"]();
   }
-  await expect(deliverySection.getByText(/通常约4周形成首个可用版本/)).toBeVisible();
+  await expect(deliverySection.getByText(/通常约4周形成首个可用版本/))[mobile ? "toBeAttached" : "toBeVisible"]();
+  if (mobile) {
+    await expect(page.locator(".home-mobile-delivery").getByRole("heading", { name: "10天内看原型" })).toBeVisible();
+  }
 
   await expect(page.getByText(
     "核心需求和基础资料明确后，通常在10天内提供可交互原型。客户可以提前体验主要页面和业务流程，确认方向后再决定是否进入正式开发。",
@@ -438,7 +454,7 @@ test("homepage hero keeps its visual hierarchy across launch widths", async ({ p
       clientWidth: document.documentElement.clientWidth,
     }));
     expect(pageWidth.scrollWidth, `${width}px page overflow`).toBeLessThanOrEqual(pageWidth.clientWidth);
-    const titleParts = page.locator(".hero h1 > *");
+    const titleParts = page.locator(".hero h1 > *:visible");
     await expect(titleParts).toHaveCount(2);
     for (const part of await titleParts.all()) {
       const metrics = await part.evaluate((element) => {
@@ -502,7 +518,7 @@ test("experience anchors remain visible below the fixed header", async ({ page }
     await page.evaluate(() => {
       document.documentElement.style.scrollBehavior = "auto";
     });
-    const link = page.locator('a[href="#global-supply-chain"]').first();
+    const link = page.locator('a[href="#global-supply-chain"]:visible').first();
     await link.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#global-supply-chain$/);
@@ -632,7 +648,10 @@ test("phone layouts favor readable single-column decisions over compressed deskt
   await page.setViewportSize({ width: 390, height: 844 });
 
   await page.goto("/");
-  for (const selector of [".problem-grid", ".solution-grid", ".difference-list", ".demo-grid"]) {
+  expect(await page.locator(".problem-grid").evaluate(
+    (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length,
+  )).toBe(2);
+  for (const selector of [".solution-grid", ".difference-list", ".demo-grid"]) {
     const columns = await page.locator(selector).evaluate(
       (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length,
     );
@@ -719,11 +738,29 @@ test("mobile acquisition views surface trust, decisions, and quick contact befor
   const trust = page.locator(".mobile-hero-trust");
   await expect(trust).toBeVisible();
   await expect(trust.locator("img")).toBeVisible();
+  await expect(page.locator(".hero-mobile-description")).toHaveText(
+    "把分散在表格和群消息里的订单、库存、发货与经营数据接起来，减少漏单、传错和反复确认。",
+  );
+  await expect(page.locator(".hero-mobile-prototype")).toContainText("10天内先看可交互原型");
+  await expect(page.locator(".hero-advantages")).toBeHidden();
+  await expect(trust.getByText("数程｜核心团队真实项目经验", { exact: true })).toBeVisible();
   await expect(trust.locator(".mobile-trust-metric")).toHaveCount(3);
   await expect(trust.getByText("20+", { exact: true })).toBeVisible();
-  await expect(trust.getByText("8", { exact: true })).toBeVisible();
-  await expect(trust.getByText("2021—2026", { exact: true })).toBeVisible();
-  await expect(page.locator(".mobile-process-strip li")).toHaveCount(5);
+  await expect(trust.getByText("8个", { exact: true })).toBeVisible();
+  await expect(trust.getByText("8类", { exact: true })).toBeVisible();
+  await expect(trust.getByText("代表项目：全球供应链运输与费用协同平台", { exact: true })).toBeVisible();
+  await expect(trust.getByText("2021—2026，累计六期建设，持续运行与迭代中。", { exact: true })).toBeVisible();
+  await expect(trust.getByText("核心团队成员过往参与项目，客户信息因保密要求采用行业化描述。", { exact: true })).toBeVisible();
+  const mobileProblems = page.locator(".home-page .problem-card:visible");
+  await expect(mobileProblems).toHaveCount(4);
+  for (const title of ["订单变化没人知道", "库存数据对不上", "发货进度看不清", "报表依赖人工整理"]) {
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  }
+  await expect(page.locator(".home-mobile-delivery li")).toHaveCount(4);
+  await expect(page.locator(".home-mobile-featured-projects article")).toHaveCount(3);
+  await expect(page.locator(".home-page .proof")).toBeHidden();
+  await expect(page.locator(".home-page .home-business-demo")).toBeHidden();
+  await expect(page.locator(".home-page .home-desktop-delivery")).toBeHidden();
 
   await page.goto("/solutions");
   await expect(page.locator(".mobile-solution-card")).toHaveCount(6);
@@ -735,6 +772,7 @@ test("mobile acquisition views surface trust, decisions, and quick contact befor
 
   await page.goto("/experience");
   await expect(page.locator(".experience-mobile-overview")).toBeVisible();
+  await expect(page.locator(".experience-mobile-featured-links a")).toHaveCount(3);
   await expect(page.locator(".featured-case-mobile-summary")).toHaveCount(3);
   await expect(page.locator(".featured-case-mobile-summary>div")).toHaveCount(3);
 
@@ -761,6 +799,42 @@ test("mobile acquisition views surface trust, decisions, and quick contact befor
   await expect(quick.getByRole("link", { name: "立即拨打" })).toHaveAttribute("href", "tel:13182730823");
   await expect(quick.getByRole("link", { name: "预约15分钟" })).toHaveAttribute("href", "/contact?duration=15#booking");
   await expect(quick.getByRole("link", { name: "预约30分钟" })).toHaveAttribute("href", "/contact?duration=30#booking");
+});
+
+test("mobile header presents the complete Shucheng brand at a memorable size", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "single mobile brand audit");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const brand = page.getByRole("link", { name: "数程首页" });
+  const mark = brand.locator(".header-brand-mark");
+  await expect(mark).toBeVisible();
+  await expect.poll(() => mark.evaluate(
+    (image: HTMLImageElement) => image.complete && image.naturalWidth > 0,
+  )).toBeTruthy();
+  await expect(mark).toHaveAttribute("alt", "");
+  await expect(brand.getByText("数程", { exact: true })).toBeVisible();
+  const dimensions = await brand.evaluate((element) => {
+    const image = element.querySelector("img")!;
+    const name = element.querySelector<HTMLElement>(".header-brand-name")!;
+    return {
+      markHeight: image.getBoundingClientRect().height,
+      nameSize: Number.parseFloat(getComputedStyle(name).fontSize),
+      headerHeight: document.querySelector(".site-header")!.getBoundingClientRect().height,
+    };
+  });
+  expect(dimensions.markHeight).toBeGreaterThanOrEqual(34);
+  expect(dimensions.markHeight).toBeLessThanOrEqual(38);
+  expect(dimensions.nameSize).toBeGreaterThanOrEqual(22);
+  expect(dimensions.headerHeight).toBeGreaterThanOrEqual(64);
+  expect(dimensions.headerHeight).toBeLessThanOrEqual(68);
+
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  await expect(page.locator(".header-logo .header-logo-legacy")).toBeVisible();
+  await expect(page.locator(".header-logo .header-brand-name")).toBeVisible();
+  await expect(page.locator(".header-logo .header-brand-name")).toHaveText("数程");
+  await expect(page.locator(".header-logo .header-brand-mark")).toBeHidden();
 });
 
 test("booking fields remain usable at 320px and release space while the keyboard is active", async ({ page }, testInfo) => {
@@ -851,7 +925,11 @@ test("public project experience stays anonymous and shows the homepage capabilit
     "自动调度与异常管理",
     "多系统及软硬件连接",
   ]) {
-    await expect(proof.getByText(direction, { exact: true })).toBeVisible();
+    if (page.viewportSize()!.width <= 600) {
+      await expect(proof.getByText(direction, { exact: true })).toBeAttached();
+    } else {
+      await expect(proof.getByText(direction, { exact: true })).toBeVisible();
+    }
   }
 });
 

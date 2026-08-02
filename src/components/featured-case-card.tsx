@@ -71,15 +71,41 @@ export function MobileExperienceTrust() {
         src="/images/mobile-enterprise-network.webp"
       />
       <div className="mobile-trust-content">
-        <p>核心团队真实项目经验</p>
+        <p className="mobile-trust-brand">数程<span>｜核心团队真实项目经验</span></p>
         <div className="mobile-trust-metrics">
-          <div className="mobile-trust-metric"><strong>{projectExperienceSummary.totalLabel}</strong><span>{projectExperienceSummary.unitLabel}</span></div>
-          <div className="mobile-trust-metric"><strong>{projectExperienceSummary.selectedCaseCount}</strong><span>精选案例</span></div>
-          <div className="mobile-trust-metric"><strong>{longTermProject?.period}</strong><span>六期持续项目</span></div>
+          <div className="mobile-trust-metric"><strong>{projectExperienceSummary.totalLabel}</strong><span>企业级项目经验</span></div>
+          <div className="mobile-trust-metric"><strong>{projectExperienceSummary.selectedCaseCount}个</strong><span>官网精选案例</span></div>
+          <div className="mobile-trust-metric"><strong>{projectExperienceSummary.representativeIndustryCount}类</strong><span>代表性行业场景</span></div>
         </div>
-        <small>覆盖新能源、医药、制造、化工、物流等真实业务场景</small>
+        <div className="mobile-trust-project">
+          <strong>代表项目：{longTermProject?.detailTitle ?? longTermProject?.title}</strong>
+          <span>{longTermProject?.period}，{longTermProject?.phaseLabel}，{longTermProject?.status}。</span>
+        </div>
+        <small>{projectExperienceSummary.industries}</small>
         <Link href="/experience">查看项目经验 →</Link>
+        <p className="mobile-trust-disclaimer">{compactExperienceDisclaimer}</p>
       </div>
     </aside>
   );
+}
+
+export function MobileFeaturedProjects() {
+  const projects = projectExperienceSummary.featuredProjectIds.flatMap((id) => {
+    const project = selectedProjectCases.find((item) => item.id === id);
+    return project ? [project] : [];
+  });
+
+  return <div className="home-mobile-featured-projects">
+    <header><span>精选项目</span><h2>来自复杂企业业务现场的真实经验</h2></header>
+    <div>
+      {projects.map((project) => <article key={project.id}>
+        <span>{project.industry}</span>
+        <h3>{project.shortTitle}</h3>
+        <p>{project.shortSummary}</p>
+        <ul>{project.previewFacts?.slice(0, 2).map((fact) => <li key={fact}>{fact}</li>)}</ul>
+        <Link href={`/experience#${project.id}`}>查看项目 →</Link>
+      </article>)}
+    </div>
+    <Link className="home-mobile-featured-all" href="/experience">查看全部项目经验 →</Link>
+  </div>;
 }

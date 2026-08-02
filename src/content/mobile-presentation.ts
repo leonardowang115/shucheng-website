@@ -1,5 +1,6 @@
 import type { BusinessIconName } from "@/components/icons";
 import { projectExperienceSummary } from "@/content/featured-case";
+import { deliveryTiming } from "@/content/site";
 
 export const aboutMobilePresentation = {
   metrics: [
@@ -18,3 +19,10 @@ export const aboutMobilePresentation = {
     icon: BusinessIconName;
   }>,
 } as const;
+
+export const homeMobileDelivery = [
+  { title: "先聊清问题", description: "不需要提前准备完整需求。" },
+  { title: "10天内看原型", description: deliveryTiming.mobileDeliveryPrototypeCondition },
+  { title: "确认方向和范围", description: "确认流程、页面和阶段边界。" },
+  { title: "开发与分阶段交付", description: "按照已确认范围逐步开发、测试和上线。" },
+] as const;
